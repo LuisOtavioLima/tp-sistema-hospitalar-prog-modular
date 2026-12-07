@@ -11,120 +11,77 @@
             <h1>Consultas</h1>
             <span class="consultas-subtitulo">Agendamento e controle de consultas</span>
         </div>
-        <button class="consultas-btn consultas-btn-primario">+ Agendar consulta</button>
+        <button type="button" class="consultas-btn consultas-btn-primario" id="consultas-btn-agendar">+ Agendar consulta</button>
     </header>
 
-    <!-- filtros -->
-    <section class="consultas-card consultas-filtros">
+    <!-- mensagens de sucesso e de erro das ações (preenchido pelo consultas.js) -->
+    <div id="consultas-aviso" class="consultas-aviso" role="status" aria-live="polite" hidden></div>
+
+    <!-- filtros: viram parâmetros de GET /consultas -->
+    <form class="consultas-card consultas-filtros" id="consultas-filtros">
         <label class="consultas-campo">
             Data
-            <input type="date" />
+            <input type="date" name="data" />
         </label>
         <label class="consultas-campo">
             Profissional
-            <select>
-                <option>Todos</option>
-                <option>Profissional 01</option>
-                <option>Profissional 02</option>
-                <option>Profissional 03</option>
-                <option>Profissional 04</option>
+            <select name="profissionalId">
+                <option value="">Todos</option>
             </select>
         </label>
         <label class="consultas-campo consultas-campo-largo">
             Paciente
-            <input type="text" placeholder="Nome ou CPF" />
+            <select name="pacienteId">
+                <option value="">Todos</option>
+            </select>
         </label>
         <label class="consultas-campo">
             Status
-            <select>
-                <option>Todos</option>
-                <option>Agendada</option>
-                <option>Em atendimento</option>
-                <option>Realizada</option>
-                <option>Cancelada</option>
+            <select name="situacao">
+                <option value="">Todos</option>
+                <option value="AGENDADA">Agendada</option>
+                <option value="CONFIRMADA">Confirmada</option>
+                <option value="EM_ATENDIMENTO">Em atendimento</option>
+                <option value="CONCLUIDA">Realizada</option>
+                <option value="CANCELADA">Cancelada</option>
+                <option value="NAO_COMPARECEU">Não compareceu</option>
             </select>
         </label>
-        <button class="consultas-btn consultas-btn-contorno">Limpar</button>
-    </section>
+        <button type="reset" class="consultas-btn consultas-btn-contorno">Limpar</button>
+    </form>
 
     <!-- agenda do dia: uma coluna por profissional, uma linha por horário -->
-    <section class="consultas-card">
+    <section class="consultas-card" aria-labelledby="consultas-agenda-titulo">
         <div class="consultas-card-cabecalho">
             <div>
-                <h3>Agenda do dia</h3>
-                <span class="consultas-mono consultas-suave">dd/mm/aaaa · por profissional</span>
+                <h3 id="consultas-agenda-titulo">Agenda do dia</h3>
+                <span class="consultas-mono consultas-suave" id="consultas-agenda-data">—</span>
             </div>
             <div class="consultas-navegacao-dia">
-                <button class="consultas-btn consultas-btn-contorno consultas-btn-icone" aria-label="Dia anterior">‹</button>
-                <button class="consultas-btn consultas-btn-contorno">Hoje</button>
-                <button class="consultas-btn consultas-btn-contorno consultas-btn-icone" aria-label="Próximo dia">›</button>
+                <button type="button" class="consultas-btn consultas-btn-contorno consultas-btn-icone" data-dia="-1" aria-label="Dia anterior">‹</button>
+                <button type="button" class="consultas-btn consultas-btn-contorno" data-dia="0">Hoje</button>
+                <button type="button" class="consultas-btn consultas-btn-contorno consultas-btn-icone" data-dia="1" aria-label="Próximo dia">›</button>
             </div>
         </div>
 
         <div class="consultas-legenda">
             <span><i class="consultas-legenda-cor agendada"></i>Agendada</span>
+            <span><i class="consultas-legenda-cor confirmada"></i>Confirmada</span>
             <span><i class="consultas-legenda-cor atendimento"></i>Em atendimento</span>
             <span><i class="consultas-legenda-cor realizada"></i>Realizada</span>
-            <span><i class="consultas-legenda-cor livre"></i>Horário livre</span>
+            <span><i class="consultas-legenda-cor livre"></i>Horário livre (clique para agendar)</span>
         </div>
 
-        <div class="consultas-agenda">
-            <!-- cabeçalho das colunas -->
-            <div></div>
-            <div class="consultas-agenda-profissional"><strong>Profissional 01</strong><span>Cardiologia</span></div>
-            <div class="consultas-agenda-profissional"><strong>Profissional 02</strong><span>Clínica geral</span></div>
-            <div class="consultas-agenda-profissional"><strong>Profissional 03</strong><span>Pediatria</span></div>
-            <div class="consultas-agenda-profissional"><strong>Profissional 04</strong><span>Ortopedia</span></div>
-
-            <span class="consultas-agenda-hora">08:00</span>
-            <div class="consultas-slot realizada"><strong>Paciente 01</strong><span>Realizada</span></div>
-            <div class="consultas-slot realizada"><strong>Paciente 02</strong><span>Realizada</span></div>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-            <div class="consultas-slot agendada"><strong>Paciente 03</strong><span>Agendada</span></div>
-
-            <span class="consultas-agenda-hora">08:30</span>
-            <div class="consultas-slot realizada"><strong>Paciente 04</strong><span>Realizada</span></div>
-            <div class="consultas-slot atendimento"><strong>Paciente 05</strong><span>Em atendimento</span></div>
-            <div class="consultas-slot agendada"><strong>Paciente 06</strong><span>Agendada</span></div>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-
-            <span class="consultas-agenda-hora">09:00</span>
-            <div class="consultas-slot agendada"><strong>Paciente 07</strong><span>Agendada</span></div>
-            <div class="consultas-slot agendada"><strong>Paciente 08</strong><span>Agendada</span></div>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-            <div class="consultas-slot agendada"><strong>Paciente 09</strong><span>Agendada</span></div>
-
-            <span class="consultas-agenda-hora">09:30</span>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-            <div class="consultas-slot agendada"><strong>Paciente 10</strong><span>Agendada</span></div>
-            <div class="consultas-slot agendada"><strong>Paciente 11</strong><span>Agendada</span></div>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-
-            <span class="consultas-agenda-hora">10:00</span>
-            <div class="consultas-slot agendada"><strong>Paciente 12</strong><span>Agendada</span></div>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-            <div class="consultas-slot agendada"><strong>Paciente 13</strong><span>Agendada</span></div>
-
-            <span class="consultas-agenda-hora">10:30</span>
-            <div class="consultas-slot agendada"><strong>Paciente 14</strong><span>Agendada</span></div>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-            <div class="consultas-slot agendada"><strong>Paciente 15</strong><span>Agendada</span></div>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-
-            <span class="consultas-agenda-hora">11:00</span>
-            <div class="consultas-slot livre"><strong>Livre</strong></div>
-            <div class="consultas-slot agendada"><strong>Paciente 16</strong><span>Agendada</span></div>
-            <div class="consultas-slot agendada"><strong>Paciente 17</strong><span>Agendada</span></div>
-            <div class="consultas-slot agendada"><strong>Paciente 18</strong><span>Agendada</span></div>
+        <div class="consultas-agenda" id="consultas-agenda">
+            <p class="consultas-vazio">Carregando agenda…</p>
         </div>
     </section>
 
-    <!-- lista completa -->
-    <section class="consultas-card consultas-card-tabela">
+    <!-- lista completa, com os filtros aplicados -->
+    <section class="consultas-card consultas-card-tabela" aria-labelledby="consultas-tabela-titulo">
         <div class="consultas-card-cabecalho">
-            <h3>Todas as consultas</h3>
-            <span class="consultas-suave">000 resultados</span>
+            <h3 id="consultas-tabela-titulo">Todas as consultas</h3>
+            <span class="consultas-suave" id="consultas-total">—</span>
         </div>
 
         <div class="consultas-tabela-rolagem">
@@ -140,87 +97,214 @@
                         <th>Ações</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td class="consultas-mono">dd/mm/aaaa</td>
-                        <td class="consultas-mono">08:00</td>
-                        <td><strong>Paciente 01</strong></td>
-                        <td>Profissional 01<span class="consultas-sub">Cardiologia</span></td>
-                        <td>Motivo da consulta</td>
-                        <td><span class="consultas-status realizada">Realizada</span></td>
-                        <td class="consultas-acoes"><a href="#consultas">Ver</a></td>
-                    </tr>
-                    <tr>
-                        <td class="consultas-mono">dd/mm/aaaa</td>
-                        <td class="consultas-mono">08:30</td>
-                        <td><strong>Paciente 04</strong></td>
-                        <td>Profissional 02<span class="consultas-sub">Clínica geral</span></td>
-                        <td>Motivo da consulta</td>
-                        <td><span class="consultas-status atendimento">Em atendimento</span></td>
-                        <td class="consultas-acoes"><a href="#consultas">Ver</a></td>
-                    </tr>
-                    <tr>
-                        <td class="consultas-mono">dd/mm/aaaa</td>
-                        <td class="consultas-mono">09:00</td>
-                        <td><strong>Paciente 06</strong></td>
-                        <td>Profissional 01<span class="consultas-sub">Cardiologia</span></td>
-                        <td>Motivo da consulta</td>
-                        <td><span class="consultas-status agendada">Agendada</span></td>
-                        <td class="consultas-acoes">
-                            <a href="#consultas">Ver</a>
-                            <a href="#consultas">Editar</a>
-                            <a href="#consultas" class="consultas-acao-cancelar">Cancelar</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="consultas-mono">dd/mm/aaaa</td>
-                        <td class="consultas-mono">09:30</td>
-                        <td><strong>Paciente 09</strong></td>
-                        <td>Profissional 03<span class="consultas-sub">Pediatria</span></td>
-                        <td>Motivo da consulta</td>
-                        <td><span class="consultas-status agendada">Agendada</span></td>
-                        <td class="consultas-acoes">
-                            <a href="#consultas">Ver</a>
-                            <a href="#consultas">Editar</a>
-                            <a href="#consultas" class="consultas-acao-cancelar">Cancelar</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="consultas-mono">dd/mm/aaaa</td>
-                        <td class="consultas-mono">10:00</td>
-                        <td><strong>Paciente 11</strong></td>
-                        <td>Profissional 04<span class="consultas-sub">Ortopedia</span></td>
-                        <td>Motivo da consulta</td>
-                        <td><span class="consultas-status cancelada">Cancelada</span></td>
-                        <td class="consultas-acoes"><a href="#consultas">Ver</a></td>
-                    </tr>
-                    <tr>
-                        <td class="consultas-mono">dd/mm/aaaa</td>
-                        <td class="consultas-mono">10:30</td>
-                        <td><strong>Paciente 12</strong></td>
-                        <td>Profissional 01<span class="consultas-sub">Cardiologia</span></td>
-                        <td>Motivo da consulta</td>
-                        <td><span class="consultas-status agendada">Agendada</span></td>
-                        <td class="consultas-acoes">
-                            <a href="#consultas">Ver</a>
-                            <a href="#consultas">Editar</a>
-                            <a href="#consultas" class="consultas-acao-cancelar">Cancelar</a>
-                        </td>
-                    </tr>
+                <tbody id="consultas-linhas">
+                    <tr><td colspan="7" class="consultas-vazio">Carregando consultas…</td></tr>
                 </tbody>
             </table>
         </div>
 
-        <!-- paginação -->
         <footer class="consultas-paginacao">
-            <span class="consultas-suave">Mostrando 1–6 de 000 consultas</span>
-            <div class="consultas-paginas">
-                <button class="consultas-btn consultas-btn-contorno">Anterior</button>
-                <button class="consultas-btn consultas-btn-pagina ativa" aria-current="page">1</button>
-                <button class="consultas-btn consultas-btn-pagina">2</button>
-                <button class="consultas-btn consultas-btn-contorno">Próxima</button>
-            </div>
+            <span class="consultas-suave" id="consultas-mostrando"></span>
+            <div class="consultas-paginas" id="consultas-paginas"></div>
         </footer>
     </section>
+
+    <!-- fila de emergência: a ordem (da prioridade mais crítica para a menos) vem da API -->
+    <section class="consultas-card consultas-card-tabela" aria-labelledby="consultas-emergencias-titulo">
+        <div class="consultas-card-cabecalho">
+            <div>
+                <h3 id="consultas-emergencias-titulo">Fila de emergência</h3>
+                <span class="consultas-suave">Da prioridade mais crítica para a menos crítica; empate por ordem de chegada</span>
+            </div>
+            <div class="consultas-emergencias-acoes">
+                <label class="consultas-campo consultas-campo-compacto">
+                    <span class="consultas-sr">Situação</span>
+                    <select id="consultas-emergencias-situacao">
+                        <option value="AGUARDANDO">Aguardando</option>
+                        <option value="INICIADO">Em atendimento</option>
+                        <option value="CONCLUIDO">Concluídos</option>
+                    </select>
+                </label>
+                <button type="button" class="consultas-btn consultas-btn-contorno" id="consultas-btn-emergencia">+ Registrar emergência</button>
+            </div>
+        </div>
+
+        <div class="consultas-tabela-rolagem">
+            <table class="consultas-tabela">
+                <thead>
+                    <tr>
+                        <th>Prioridade</th>
+                        <th>Chegada</th>
+                        <th>Paciente</th>
+                        <th>Motivo</th>
+                        <th>Profissional</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="consultas-emergencias-linhas">
+                    <tr><td colspan="6" class="consultas-vazio">Carregando fila…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- agendar e editar consulta -->
+    <dialog class="consultas-modal" id="consultas-modal-consulta" aria-labelledby="consultas-modal-consulta-titulo">
+        <form method="dialog" class="consultas-modal-form" id="consultas-form-consulta">
+            <h2 id="consultas-modal-consulta-titulo">Agendar consulta</h2>
+
+            <div class="consultas-modal-grade">
+                <label class="consultas-campo">
+                    Tipo
+                    <select name="tipo" required>
+                        <option value="ROTINA">Consulta de rotina</option>
+                        <option value="ESPECIALIZADA">Consulta especializada</option>
+                    </select>
+                </label>
+                <label class="consultas-campo" data-so-especializada hidden>
+                    Especialidade
+                    <select name="especialidade"></select>
+                </label>
+                <label class="consultas-campo consultas-campo-inteiro">
+                    Paciente
+                    <select name="pacienteId" required></select>
+                </label>
+                <label class="consultas-campo consultas-campo-inteiro">
+                    Profissional responsável
+                    <select name="profissionalId" required></select>
+                </label>
+                <label class="consultas-campo">
+                    Data
+                    <input type="date" name="data" required />
+                </label>
+                <label class="consultas-campo">
+                    Horário
+                    <input type="time" name="horario" step="1800" required />
+                </label>
+                <label class="consultas-campo consultas-campo-inteiro">
+                    Motivo da consulta
+                    <textarea name="motivo" rows="3" required></textarea>
+                </label>
+            </div>
+
+            <p class="consultas-erro" data-erro role="alert" hidden></p>
+
+            <div class="consultas-modal-botoes">
+                <button type="button" class="consultas-btn consultas-btn-contorno" data-fechar-modal>Cancelar</button>
+                <button type="submit" class="consultas-btn consultas-btn-primario" data-enviar>Agendar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- reagendar consulta cancelada ou com falta -->
+    <dialog class="consultas-modal" id="consultas-modal-reagendar" aria-labelledby="consultas-modal-reagendar-titulo">
+        <form method="dialog" class="consultas-modal-form" id="consultas-form-reagendar">
+            <h2 id="consultas-modal-reagendar-titulo">Reagendar consulta</h2>
+            <p class="consultas-suave" data-resumo></p>
+
+            <div class="consultas-modal-grade">
+                <label class="consultas-campo">
+                    Nova data
+                    <input type="date" name="data" required />
+                </label>
+                <label class="consultas-campo">
+                    Novo horário
+                    <input type="time" name="horario" step="1800" required />
+                </label>
+            </div>
+
+            <p class="consultas-erro" data-erro role="alert" hidden></p>
+
+            <div class="consultas-modal-botoes">
+                <button type="button" class="consultas-btn consultas-btn-contorno" data-fechar-modal>Voltar</button>
+                <button type="submit" class="consultas-btn consultas-btn-primario">Reagendar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- concluir atendimento e registrar observações médicas -->
+    <dialog class="consultas-modal" id="consultas-modal-observacoes" aria-labelledby="consultas-modal-observacoes-titulo">
+        <form method="dialog" class="consultas-modal-form" id="consultas-form-observacoes">
+            <h2 id="consultas-modal-observacoes-titulo">Concluir atendimento</h2>
+            <p class="consultas-suave" data-resumo></p>
+
+            <label class="consultas-campo consultas-campo-inteiro">
+                Observações médicas
+                <textarea name="observacoes" rows="5"></textarea>
+            </label>
+
+            <p class="consultas-erro" data-erro role="alert" hidden></p>
+
+            <div class="consultas-modal-botoes">
+                <button type="button" class="consultas-btn consultas-btn-contorno" data-fechar-modal>Voltar</button>
+                <button type="submit" class="consultas-btn consultas-btn-primario" data-enviar>Concluir</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- detalhes da consulta -->
+    <dialog class="consultas-modal" id="consultas-modal-detalhes" aria-labelledby="consultas-modal-detalhes-titulo">
+        <div class="consultas-modal-form">
+            <h2 id="consultas-modal-detalhes-titulo">Consulta</h2>
+            <dl class="consultas-detalhes" data-detalhes></dl>
+            <div class="consultas-modal-botoes">
+                <button type="button" class="consultas-btn consultas-btn-contorno" data-fechar-modal>Fechar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- registrar atendimento de emergência -->
+    <dialog class="consultas-modal" id="consultas-modal-emergencia" aria-labelledby="consultas-modal-emergencia-titulo">
+        <form method="dialog" class="consultas-modal-form" id="consultas-form-emergencia">
+            <h2 id="consultas-modal-emergencia-titulo">Registrar emergência</h2>
+
+            <div class="consultas-modal-grade">
+                <label class="consultas-campo consultas-campo-inteiro">
+                    Paciente
+                    <select name="pacienteId" required></select>
+                </label>
+                <label class="consultas-campo consultas-campo-inteiro">
+                    Classificação de prioridade
+                    <select name="prioridade" required>
+                        <option value="CRITICA">Crítica</option>
+                        <option value="ALTA">Alta</option>
+                        <option value="MODERADA" selected>Moderada</option>
+                        <option value="BAIXA">Baixa</option>
+                    </select>
+                </label>
+                <label class="consultas-campo consultas-campo-inteiro">
+                    Motivo
+                    <textarea name="motivo" rows="3" required></textarea>
+                </label>
+            </div>
+
+            <p class="consultas-erro" data-erro role="alert" hidden></p>
+
+            <div class="consultas-modal-botoes">
+                <button type="button" class="consultas-btn consultas-btn-contorno" data-fechar-modal>Cancelar</button>
+                <button type="submit" class="consultas-btn consultas-btn-primario">Registrar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- iniciar atendimento de emergência com um profissional -->
+    <dialog class="consultas-modal" id="consultas-modal-iniciar" aria-labelledby="consultas-modal-iniciar-titulo">
+        <form method="dialog" class="consultas-modal-form" id="consultas-form-iniciar">
+            <h2 id="consultas-modal-iniciar-titulo">Iniciar atendimento de emergência</h2>
+            <p class="consultas-suave" data-resumo></p>
+
+            <label class="consultas-campo consultas-campo-inteiro">
+                Profissional responsável
+                <select name="profissionalId" required></select>
+            </label>
+
+            <p class="consultas-erro" data-erro role="alert" hidden></p>
+
+            <div class="consultas-modal-botoes">
+                <button type="button" class="consultas-btn consultas-btn-contorno" data-fechar-modal>Voltar</button>
+                <button type="submit" class="consultas-btn consultas-btn-primario">Iniciar</button>
+            </div>
+        </form>
+    </dialog>
 
 </div>
