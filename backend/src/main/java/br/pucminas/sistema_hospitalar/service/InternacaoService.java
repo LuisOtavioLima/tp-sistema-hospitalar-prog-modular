@@ -12,6 +12,7 @@ import br.pucminas.sistema_hospitalar.model.Quarto;
 import br.pucminas.sistema_hospitalar.repository.InternacaoRepository;
 import br.pucminas.sistema_hospitalar.repository.PacienteRepository;
 import br.pucminas.sistema_hospitalar.repository.ProfissionalSaudeRepository;
+import br.pucminas.sistema_hospitalar.repository.QuartoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -25,13 +26,16 @@ public class InternacaoService {
     private final PacienteRepository pacienteRepository;
     private final ProfissionalSaudeRepository profissionalRepository;
     private final QuartoService quartoService;
+    private final QuartoRepository quartoRepository;
 
     public InternacaoService(InternacaoRepository repository, PacienteRepository pacienteRepository,
-                             ProfissionalSaudeRepository profissionalRepository, QuartoService quartoService) {
+                             ProfissionalSaudeRepository profissionalRepository, QuartoService quartoService,
+                             QuartoRepository quartoRepository) {
         this.repository = repository;
         this.pacienteRepository = pacienteRepository;
         this.profissionalRepository = profissionalRepository;
         this.quartoService = quartoService;
+        this.quartoRepository = quartoRepository;
     }
 
     public Internacao criar(InternacaoRequest dados) {
@@ -41,16 +45,24 @@ public class InternacaoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Profissional não encontrado"));
         Quarto quarto = quartoService.buscarPorId(dados.quartoId());
 
-        boolean jaInternado = repository.listarTodos().stream()
-                .anyMatch(i -> i.isAtiva() && i.getPaciente().getId().equals(paciente.getId()));
-        if (jaInternado) {
-            throw new RegraNegocioException("O paciente já possui uma internação ativa");
-        }
+        validarPacienteSemInternacaoAtiva(paciente);
 
         Internacao internacao = new Internacao(paciente, profissional, quarto,
                 dados.dataEntrada(), dados.dataPrevistaAlta(), dados.observacoes());
+        // se o quarto estiver lotado, lança QuartoSemVagasException e nada é salvo
         internacao.registrarEntrada();
+        quartoRepository.salvar(quarto); // guarda a nova ocupação do quarto
         return repository.salvar(internacao);
+    }
+
+    // o mesmo paciente não pode ter duas internações ao mesmo tempo
+    private void validarPacienteSemInternacaoAtiva(Paciente paciente) {
+        Predicate<Internacao> ativaDoPaciente = internacao -> internacao.isAtiva()
+                && internacao.getPaciente().getId().equals(paciente.getId());
+
+        if (repository.listarTodos().stream().anyMatch(ativaDoPaciente)) {
+            throw new RegraNegocioException("O paciente " + paciente.getNome() + " já possui uma internação ativa");
+        }
     }
 
     // Histórico de internações. Os filtros são opcionais e viram Predicates
@@ -94,6 +106,7 @@ public class InternacaoService {
     public Internacao registrarAlta(Long id, AltaRequest dados) {
         Internacao internacao = buscarPorId(id);
         internacao.registrarAlta(dados.data(), dados.observacoes());
+        quartoRepository.salvar(internacao.getQuarto()); // a alta liberou um leito
         pacienteRepository.buscarPorId(internacao.getPaciente().getId())
                 .ifPresent(paciente -> paciente.adicionarNoHistorico(
                         "Internação no quarto " + internacao.getQuarto().getNumeroIdentificacao()
@@ -103,8 +116,10 @@ public class InternacaoService {
 
     public void remover(Long id) {
         Internacao internacao = buscarPorId(id);
+        // remover uma internação ativa também libera o leito
         if (internacao.isAtiva()) {
             internacao.getQuarto().removerPaciente();
+            quartoRepository.salvar(internacao.getQuarto());
         }
         repository.remover(id);
     }

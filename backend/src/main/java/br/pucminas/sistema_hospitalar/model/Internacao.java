@@ -19,6 +19,13 @@ public class Internacao {
 
     public Internacao(Paciente paciente, ProfissionalSaude profissional, Quarto quarto,
                       LocalDate dataEntrada, LocalDate dataPrevistaAlta, String observacoes) {
+        // toda internação precisa de paciente, profissional, quarto e data de entrada
+        if (paciente == null || profissional == null || quarto == null) {
+            throw new RegraNegocioException("A internação exige paciente, profissional responsável e quarto");
+        }
+        if (dataEntrada == null) {
+            throw new RegraNegocioException("A internação exige a data de entrada");
+        }
         this.paciente = paciente;
         this.profissional = profissional;
         this.quarto = quarto;
@@ -27,6 +34,9 @@ public class Internacao {
     }
 
     public void atualizar(LocalDate dataPrevistaAlta, String observacoes) {
+        if (dataPrevistaAlta == null) {
+            throw new RegraNegocioException("A internação exige a data prevista de alta");
+        }
         if (dataPrevistaAlta.isBefore(dataEntrada)) {
             throw new RegraNegocioException("A data prevista de alta não pode ser anterior à data de entrada");
         }
@@ -49,10 +59,13 @@ public class Internacao {
         if (dataEfetivaAlta != null) {
             throw new RegraNegocioException("A alta desta internação já foi registrada");
         }
+        if (data == null) {
+            throw new RegraNegocioException("A alta exige a data efetiva de alta");
+        }
         if (data.isBefore(dataEntrada)) {
             throw new RegraNegocioException("A data de alta não pode ser anterior à data de entrada");
         }
-        quarto.removerPaciente();
+        quarto.removerPaciente(); // libera o leito e o quarto recalcula a situação
         this.dataEfetivaAlta = data;
         this.observacoesAlta = observacoesAlta;
     }
