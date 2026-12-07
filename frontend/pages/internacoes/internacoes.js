@@ -52,7 +52,7 @@ async function recarregar() {
 
 function atualizarIndicadores() {
     const hoje = hojeIso();
-    const ativas = internacoes.filter((internacao) => internacao.ativa);
+    const ativas = internacoes.filter(estaAtiva);
     const leitosTotal = quartos.reduce((soma, quarto) => soma + quarto.capacidadeMaxima, 0);
     const leitosOcupados = quartos.reduce((soma, quarto) => soma + quarto.ocupacaoAtual, 0);
 
@@ -93,8 +93,8 @@ function aplicarFiltros() {
     const entradaMinima = document.getElementById("int-filtro-entrada").value;
 
     return internacoes.filter((internacao) => {
-        if (situacao === "ativas" && !internacao.ativa) return false;
-        if (situacao === "encerradas" && internacao.ativa) return false;
+        if (situacao === "ativas" && !estaAtiva(internacao)) return false;
+        if (situacao === "encerradas" && estaAtiva(internacao)) return false;
         if (busca) {
             const nome = internacao.paciente.nome.toLowerCase();
             const cpf = internacao.paciente.cpf || "";
@@ -144,15 +144,20 @@ function montarLinha(internacao) {
             <td><span class="int-selo ${status.classe}">${status.texto}</span></td>
             <td class="int-tabela__acoes">
                 <button type="button" class="int-link" data-acao="ver" data-id="${internacao.id}">Ver</button>
-                ${internacao.ativa
+                ${estaAtiva(internacao)
                     ? `<button type="button" class="int-link" data-acao="alta" data-id="${internacao.id}">Registrar alta</button>`
                     : ""}
             </td>
         </tr>`;
 }
 
+// a situação vem calculada pelo back-end (ATIVA, ENCERRADA ou AGUARDANDO_ENTRADA)
+function estaAtiva(internacao) {
+    return internacao.situacao === "ATIVA";
+}
+
 function calcularStatus(internacao) {
-    if (!internacao.ativa) {
+    if (!estaAtiva(internacao)) {
         return { texto: "Alta concedida", classe: "int-selo--encerrada" };
     }
     const hoje = hojeIso();
@@ -236,7 +241,7 @@ async function abrirModalNovaInternacao() {
 
 function montarOpcoesDePaciente(pacientes) {
     // quem já está internado aparece desabilitado (regra: sem internações simultâneas)
-    const internados = new Set(internacoes.filter((i) => i.ativa).map((i) => i.paciente.id));
+    const internados = new Set(internacoes.filter(estaAtiva).map((i) => i.paciente.id));
     const select = document.getElementById("int-paciente");
 
     if (pacientes.length === 0) {
