@@ -132,4 +132,15 @@ class InternacaoTest {
         assertThrows(RegraNegocioException.class, () -> internacao.registrarAlta(null, null));
         assertEquals(1, quarto.getOcupacaoAtual());
     }
+
+    @Test
+    void situacaoAcompanhaEntradaEAlta() {
+        assertEquals(SituacaoInternacao.AGUARDANDO_ENTRADA, internacao.getSituacao());
+
+        internacao.registrarEntrada();
+        assertEquals(SituacaoInternacao.ATIVA, internacao.getSituacao());
+
+        internacao.registrarAlta(ALTA_PREVISTA, null);
+        assertEquals(SituacaoInternacao.ENCERRADA, internacao.getSituacao());
+    }
 }

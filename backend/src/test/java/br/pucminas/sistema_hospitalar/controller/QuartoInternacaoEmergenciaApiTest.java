@@ -173,6 +173,7 @@ class QuartoInternacaoEmergenciaApiTest {
         post("/internacoes", INTERNACAO_PACIENTE_1)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.ativa").value(true))
+                .andExpect(jsonPath("$.situacao").value("ATIVA"))
                 .andExpect(jsonPath("$.dataEntrada").value("2026-11-01"))
                 .andExpect(jsonPath("$.paciente.nome").value("Maria"))
                 .andExpect(jsonPath("$.profissional.nome").value("Ana"));
@@ -183,6 +184,7 @@ class QuartoInternacaoEmergenciaApiTest {
         post("/internacoes/1/alta", "{\"data\":\"2026-11-04\",\"observacoes\":\"Sem intercorrências\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ativa").value(false))
+                .andExpect(jsonPath("$.situacao").value("ENCERRADA"))
                 .andExpect(jsonPath("$.dataEfetivaAlta").value("2026-11-04"))
                 .andExpect(jsonPath("$.observacoesAlta").value("Sem intercorrências"));
         mvc.perform(get("/quartos/1"))
