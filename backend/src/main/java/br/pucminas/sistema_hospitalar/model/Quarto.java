@@ -2,15 +2,23 @@ package br.pucminas.sistema_hospitalar.model;
 
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 
+@jakarta.persistence.Entity
+@jakarta.persistence.Table(name = "quartos")
 public class Quarto {
 
+    @jakarta.persistence.Id
+    @jakarta.persistence.GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
     private int numeroIdentificacao;
     private int andar;
     private int capacidadeMaxima;
     private int ocupacaoAtual;
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     private TipoQuarto tipo;
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     private SituacaoQuarto situacao;
+
+    protected Quarto() { }
 
     public Quarto(int numeroIdentificacao, int andar, int capacidadeMaxima, TipoQuarto tipo) {
         atualizarDados(numeroIdentificacao, andar, capacidadeMaxima, tipo);

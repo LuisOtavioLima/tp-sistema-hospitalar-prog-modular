@@ -5,10 +5,16 @@ import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+@jakarta.persistence.Entity
+@jakarta.persistence.DiscriminatorValue("EMERGENCIA")
 public class AtendimentoEmergencia extends Atendimento {
 
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     private PrioridadeAtendimento prioridade;
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     private SituacaoEmergencia situacao = SituacaoEmergencia.AGUARDANDO;
+
+    protected AtendimentoEmergencia() { super(); }
 
     public AtendimentoEmergencia(LocalDate data, LocalTime horario, Paciente paciente, String motivo,
                                  PrioridadeAtendimento prioridade) {

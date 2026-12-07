@@ -5,10 +5,15 @@ import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+@jakarta.persistence.Entity
+@jakarta.persistence.DiscriminatorValue("CONSULTA")
 public abstract class Consulta extends Atendimento {
 
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     private SituacaoConsulta situacao = SituacaoConsulta.AGENDADA;
     private String observacoes;
+
+    protected Consulta() { super(); }
 
     protected Consulta(LocalDate data, LocalTime horario, Paciente paciente,
                        ProfissionalSaude profissional, String motivo) {

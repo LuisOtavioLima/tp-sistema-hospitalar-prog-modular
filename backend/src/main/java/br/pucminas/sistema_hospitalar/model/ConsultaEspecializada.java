@@ -5,9 +5,13 @@ import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+@jakarta.persistence.Entity
+@jakarta.persistence.DiscriminatorValue("CONSULTA_ESPECIALIZADA")
 public class ConsultaEspecializada extends Consulta {
 
-    private final String especialidade;
+    private String especialidade;
+
+    protected ConsultaEspecializada() { super(); }
 
     public ConsultaEspecializada(LocalDate data, LocalTime horario, Paciente paciente,
                                  ProfissionalSaude profissional, String motivo, String especialidade) {
