@@ -22,6 +22,8 @@ export function initRouter() {
             if (response.ok) {
                 const html = await response.text();
                 document.getElementById('content').innerHTML = html;
+                const modulo = await import(`../../pages/${route}/${route}.js`);
+                modulo.init?.();
             } else {
                 document.getElementById('content').innerHTML = "<h2>Erro 404: Página não encontrada</h2>";
             }
