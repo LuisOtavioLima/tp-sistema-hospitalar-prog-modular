@@ -1,5 +1,6 @@
 package br.pucminas.sistema_hospitalar.model;
 
+import br.pucminas.sistema_hospitalar.exception.QuartoSemVagasException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,8 +59,9 @@ class InternacaoTest {
         internacao.registrarEntrada();
         Internacao outra = novaInternacao(quarto);
 
-        assertThrows(RegraNegocioException.class, outra::registrarEntrada);
+        assertThrows(QuartoSemVagasException.class, outra::registrarEntrada);
         assertFalse(outra.isAtiva());
+        assertEquals(1, quarto.getOcupacaoAtual());
     }
 
     @Test

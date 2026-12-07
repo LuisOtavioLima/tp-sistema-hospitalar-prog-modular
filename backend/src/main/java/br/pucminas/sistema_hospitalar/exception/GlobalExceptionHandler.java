@@ -35,6 +35,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage()); 
     }
 
+    // quarto lotado é um conflito com o estado atual do quarto, por isso 409
+    @ExceptionHandler(QuartoSemVagasException.class)
+    public ResponseEntity<String> tratarQuartoSemVagas(QuartoSemVagasException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<String> tratarNaoEncontrado(RecursoNaoEncontradoException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());

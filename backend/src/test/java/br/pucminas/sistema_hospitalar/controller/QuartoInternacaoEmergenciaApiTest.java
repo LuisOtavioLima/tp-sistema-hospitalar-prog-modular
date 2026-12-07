@@ -104,7 +104,7 @@ class QuartoInternacaoEmergenciaApiTest {
     }
 
     @Test
-    void numeroDeQuartoRepetidoRetorna409() throws Exception {
+    void numeroDeQuartoRepetidoRetorna400() throws Exception {
         post("/quartos", QUARTO_101).andExpect(status().isCreated());
         post("/quartos", QUARTO_101).andExpect(status().isBadRequest());
     }
@@ -163,9 +163,11 @@ class QuartoInternacaoEmergenciaApiTest {
         post("/quartos", QUARTO_101).andExpect(status().isCreated());
         post("/internacoes", INTERNACAO_PACIENTE_1).andExpect(status().isCreated());
 
+        // QuartoSemVagasException -> 409 com a mensagem que aparece na tela
         post("/internacoes", INTERNACAO_PACIENTE_1.replace("\"pacienteId\":1", "\"pacienteId\":2"))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isConflict())
                 .andExpect(content().string(containsString("capacidade máxima")));
+        mvc.perform(get("/quartos/1")).andExpect(jsonPath("$.ocupacaoAtual").value(1));
     }
 
     @Test
@@ -181,7 +183,7 @@ class QuartoInternacaoEmergenciaApiTest {
     }
 
     @Test
-    void altaAnteriorAEntradaRetorna409() throws Exception {
+    void altaAnteriorAEntradaRetorna400() throws Exception {
         post("/quartos", QUARTO_101).andExpect(status().isCreated());
         post("/internacoes", INTERNACAO_PACIENTE_1).andExpect(status().isCreated());
 

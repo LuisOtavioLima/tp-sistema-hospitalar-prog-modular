@@ -1,5 +1,6 @@
 package br.pucminas.sistema_hospitalar.model;
 
+import br.pucminas.sistema_hospitalar.exception.QuartoSemVagasException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 
 public class Quarto {
@@ -35,8 +36,9 @@ public class Quarto {
     }
 
     public void adicionarPaciente() {
+        // a ocupação nunca pode passar da capacidade máxima
         if (!verificarDisponibilidade()) {
-            throw new RegraNegocioException("O quarto " + numeroIdentificacao + " atingiu a capacidade máxima");
+            throw new QuartoSemVagasException(numeroIdentificacao, capacidadeMaxima);
         }
         ocupacaoAtual++;
         atualizarSituacao();
