@@ -3,7 +3,10 @@ package br.pucminas.sistema_hospitalar.model;
 import java.util.ArrayList;
 import java.util.List;
 
+@jakarta.persistence.Entity
+@jakarta.persistence.DiscriminatorValue("CIRURGIAO")
 public class Cirurgiao extends ProfissionalSaude {
+    @jakarta.persistence.Transient
     private List<ProcedimentoCirurgico> procedimentosRealizados = new ArrayList<>();
     private String informacoesAtuacao;
 
