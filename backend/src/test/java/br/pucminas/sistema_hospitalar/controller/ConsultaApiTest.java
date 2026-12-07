@@ -52,8 +52,17 @@ class ConsultaApiTest {
     }
 
     private String rotina(long profissionalId, String data, String horario) {
-        return "{\"tipo\":\"ROTINA\",\"pacienteId\":1,\"profissionalId\":" + profissionalId
+        return rotina(1, profissionalId, data, horario);
+    }
+
+    private String rotina(long pacienteId, long profissionalId, String data, String horario) {
+        return "{\"tipo\":\"ROTINA\",\"pacienteId\":" + pacienteId + ",\"profissionalId\":" + profissionalId
                 + ",\"data\":\"" + data + "\",\"horario\":\"" + horario + "\",\"motivo\":\"Check-up\"}";
+    }
+
+    private void cadastrarSegundoPaciente() throws Exception {
+        post("/pacientes", "{\"nome\":\"João\",\"cpf\":\"11144477735\",\"email\":\"joao@email.com\"}")
+                .andExpect(status().isCreated());
     }
 
     private String especializada(long profissionalId, String especialidade) {
@@ -157,13 +166,37 @@ class ConsultaApiTest {
 
     @Test
     void profissionalNaoTemDuasConsultasNoMesmoHorario() throws Exception {
-        post("/consultas", rotina(1, DIA, "14:00")).andExpect(status().isCreated());
+        cadastrarSegundoPaciente();
+        post("/consultas", rotina(1, 1, DIA, "14:00")).andExpect(status().isCreated());
 
-        post("/consultas", rotina(1, DIA, "14:00"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string(containsString("já possui um atendimento")));
+        // outro paciente, mesmo profissional e mesmo horário: bloqueado com 409
+        post("/consultas", rotina(2, 1, DIA, "14:00"))
+                .andExpect(status().isConflict())
+                .andExpect(content().string(containsString("O profissional Ana já possui um atendimento")));
 
-        post("/consultas", rotina(1, DIA, "15:00")).andExpect(status().isCreated());
+        post("/consultas", rotina(2, 1, DIA, "15:00")).andExpect(status().isCreated());
+    }
+
+    @Test
+    void pacienteNaoTemDoisAtendimentosSimultaneos() throws Exception {
+        post("/consultas", rotina(1, 1, DIA, "14:00")).andExpect(status().isCreated());
+
+        // mesmo paciente, outro profissional e mesmo horário: bloqueado com 409
+        post("/consultas", especializada(2, "Cardiologia").replace("10:00", "14:00"))
+                .andExpect(status().isConflict())
+                .andExpect(content().string(containsString("O paciente Maria já possui um atendimento")));
+
+        post("/consultas", especializada(2, "Cardiologia")).andExpect(status().isCreated());
+    }
+
+    @Test
+    void reagendarParaHorarioOcupadoVolta409ENaoMudaAConsulta() throws Exception {
+        post("/consultas", rotina(1, DIA, "14:00"));
+        post("/consultas", rotina(1, DIA, "15:00"));
+
+        post("/consultas/2/reagendar", "{\"data\":\"" + DIA + "\",\"horario\":\"14:00\"}")
+                .andExpect(status().isConflict());
+        mvc.perform(get("/consultas/2")).andExpect(jsonPath("$.horario").value("15:00:00"));
     }
 
     @Test
@@ -227,6 +260,26 @@ class ConsultaApiTest {
         mvc.perform(get("/consultas").param("situacao", "AGENDADA")).andExpect(jsonPath("$", hasSize(1)));
         mvc.perform(get("/consultas").param("pacienteId", "1")).andExpect(jsonPath("$", hasSize(2)));
         mvc.perform(get("/consultas").param("situacao", "QUALQUER")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void filtraPorProfissionalEDataCombinandoOsCriterios() throws Exception {
+        post("/consultas", rotina(1, DIA, "14:00"));
+        post("/consultas", especializada(2, "Cardiologia"));
+        post("/consultas", rotina(1, OUTRO_DIA, "09:00"));
+
+        mvc.perform(get("/consultas").param("profissionalId", "1")).andExpect(jsonPath("$", hasSize(2)));
+        mvc.perform(get("/consultas").param("profissionalId", "2"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].profissional.nome").value("Bruno"));
+        mvc.perform(get("/consultas").param("data", DIA)).andExpect(jsonPath("$", hasSize(2)));
+        mvc.perform(get("/consultas").param("profissionalId", "1").param("data", OUTRO_DIA)
+                        .param("situacao", "AGENDADA"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].horario").value("09:00:00"));
+        // ordenadas por data e horário: a especializada das 10:00 vem antes da rotina das 14:00
+        mvc.perform(get("/consultas").param("data", DIA))
+                .andExpect(jsonPath("$[0].horario").value("10:00:00"));
     }
 
     @Test
