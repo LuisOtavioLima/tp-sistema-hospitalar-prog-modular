@@ -7,12 +7,16 @@ import br.pucminas.sistema_hospitalar.dto.ReagendamentoRequest;
 import br.pucminas.sistema_hospitalar.model.Consulta;
 import br.pucminas.sistema_hospitalar.model.SituacaoConsulta;
 import br.pucminas.sistema_hospitalar.service.ConsultaService;
+import br.pucminas.sistema_hospitalar.service.FiltrosConsulta;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.function.Predicate;
 
 @RestController
 @RequestMapping("/consultas")
@@ -29,11 +33,19 @@ public class ConsultaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.agendar(dados));
     }
 
+    // GET /consultas?profissionalId=&situacao=&pacienteId=&data=
+    // cada parâmetro vira um Predicate; os que vierem são combinados com and()
     @GetMapping
     public ResponseEntity<List<Consulta>> listar(@RequestParam(required = false) SituacaoConsulta situacao,
                                                  @RequestParam(required = false) Long pacienteId,
-                                                 @RequestParam(required = false) Long profissionalId) {
-        return ResponseEntity.ok(service.listar(situacao, pacienteId, profissionalId));
+                                                 @RequestParam(required = false) Long profissionalId,
+                                                 @RequestParam(required = false)
+                                                 @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {
+        Predicate<Consulta> criterio = FiltrosConsulta.porSituacao(situacao)
+                .and(FiltrosConsulta.porPaciente(pacienteId))
+                .and(FiltrosConsulta.porProfissional(profissionalId))
+                .and(FiltrosConsulta.porData(data));
+        return ResponseEntity.ok(service.listar(criterio));
     }
 
     @GetMapping("/{id}")
