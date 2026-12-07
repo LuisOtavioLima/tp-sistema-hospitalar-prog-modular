@@ -118,3 +118,22 @@ saíram disso.
 
 As rotas de `/consultas/emergencias` foram criadas pelo Arthur na Sprint 2. Na Sprint 3, a
 ordenação das emergências passou para o Pedro, então ele confirma essas linhas na lista dele.
+
+## Entrega final
+
+### 7. Layout do celular no `global.css` (Luís / Pedro)
+
+- **O que mudou:** foi adicionado um `@media (max-width: 768px)` no fim de
+  `frontend/assets/css/global.css`. Nele:
+  - a `.layout-principal` vira coluna;
+  - a `#sidebar` ocupa a largura toda, com os links em uma linha que rola para o lado;
+  - o título da barra lateral, a busca e o usuário do cabeçalho somem.
+- **Por quê:** a entrega final pede a revisão das páginas no celular. A barra lateral tinha
+  220 px fixos e deixava só uns 150 px de conteúdo numa tela de 390 px, então nenhuma
+  página cabia. Fora do celular nada mudou.
+- **Para o Luís e o Pedro:** como o layout é compartilhado, as outras páginas também ganham
+  esse ajuste. Se preferirem outro visual para o menu no celular, podem trocar, desde que a
+  barra lateral não fique com largura fixa nessa faixa de tela.
+
+A lista de endpoints atualizada, com os campos de cada requisição, está em
+`docs/endpoints-arthur.md`.
