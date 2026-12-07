@@ -123,6 +123,50 @@ class QuartoInternacaoEmergenciaApiTest {
     }
 
     @Test
+    void filtraQuartosPorDisponibilidadeEAndar() throws Exception {
+        post("/quartos", QUARTO_101).andExpect(status().isCreated());
+        post("/quartos", "{\"numeroIdentificacao\":201,\"andar\":2,\"capacidadeMaxima\":1,\"tipo\":\"UTI\"}")
+                .andExpect(status().isCreated());
+        post("/internacoes", INTERNACAO_PACIENTE_1).andExpect(status().isCreated()); // lota o 101
+
+        mvc.perform(get("/quartos").param("disponiveis", "true"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].numeroIdentificacao").value(201));
+        mvc.perform(get("/quartos").param("disponiveis", "false"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].numeroIdentificacao").value(101));
+        mvc.perform(get("/quartos").param("andar", "2"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].numeroIdentificacao").value(201));
+        // os filtros se somam: no 1º andar não sobrou quarto com vaga
+        mvc.perform(get("/quartos").param("disponiveis", "true").param("andar", "1"))
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void historicoDeInternacoesDoPacienteSaiDoMaisRecenteParaOMaisAntigo() throws Exception {
+        post("/quartos", "{\"numeroIdentificacao\":101,\"andar\":1,\"capacidadeMaxima\":2,\"tipo\":\"UTI\"}")
+                .andExpect(status().isCreated());
+        post("/internacoes", INTERNACAO_PACIENTE_1).andExpect(status().isCreated());
+        post("/internacoes/1/alta", "{\"data\":\"2026-11-04\"}").andExpect(status().isOk());
+        post("/internacoes", "{\"pacienteId\":1,\"profissionalId\":1,\"quartoId\":1,"
+                + "\"dataEntrada\":\"2026-11-20\",\"dataPrevistaAlta\":\"2026-11-25\"}")
+                .andExpect(status().isCreated());
+        post("/internacoes", INTERNACAO_PACIENTE_1.replace("\"pacienteId\":1", "\"pacienteId\":2"))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/internacoes").param("pacienteId", "1"))
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].dataEntrada").value("2026-11-20"))
+                .andExpect(jsonPath("$[0].quarto.numeroIdentificacao").value(101))
+                .andExpect(jsonPath("$[1].dataEntrada").value("2026-11-01"))
+                .andExpect(jsonPath("$[1].dataEfetivaAlta").value("2026-11-04"));
+        mvc.perform(get("/internacoes").param("ativas", "true")).andExpect(jsonPath("$", hasSize(2)));
+        mvc.perform(get("/internacoes").param("quartoId", "1").param("ativas", "false"))
+                .andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
     void internacaoOcupaEAltaLiberaOQuarto() throws Exception {
         post("/quartos", QUARTO_101).andExpect(status().isCreated());
 

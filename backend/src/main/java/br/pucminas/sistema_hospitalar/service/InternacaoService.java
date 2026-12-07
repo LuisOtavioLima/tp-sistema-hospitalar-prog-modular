@@ -14,7 +14,9 @@ import br.pucminas.sistema_hospitalar.repository.PacienteRepository;
 import br.pucminas.sistema_hospitalar.repository.ProfissionalSaudeRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 @Service
 public class InternacaoService {
@@ -51,8 +53,31 @@ public class InternacaoService {
         return repository.salvar(internacao);
     }
 
+    // Histórico de internações. Os filtros são opcionais e viram Predicates
+    // combinados com and(); a ordenação usa um Comparator (mais recente primeiro).
+    public List<Internacao> listar(Long pacienteId, Long quartoId, Boolean ativas) {
+        Predicate<Internacao> filtro = internacao -> true;
+
+        if (pacienteId != null) {
+            filtro = filtro.and(internacao -> internacao.getPaciente().getId().equals(pacienteId));
+        }
+        if (quartoId != null) {
+            filtro = filtro.and(internacao -> internacao.getQuarto().getId().equals(quartoId));
+        }
+        if (ativas != null) {
+            Predicate<Internacao> estaAtiva = Internacao::isAtiva;
+            filtro = filtro.and(ativas ? estaAtiva : estaAtiva.negate());
+        }
+
+        return repository.listarTodos().stream()
+                .filter(filtro)
+                .sorted(Comparator.comparing(Internacao::getDataEntrada).reversed()
+                        .thenComparing(Internacao::getId, Comparator.reverseOrder()))
+                .toList();
+    }
+
     public List<Internacao> listarTodas() {
-        return repository.listarTodos();
+        return listar(null, null, null);
     }
 
     public Internacao buscarPorId(Long id) {
