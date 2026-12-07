@@ -50,6 +50,18 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Valor inválido para o parâmetro " + ex.getName());
     }
 
+    // horário já ocupado pelo profissional ou pelo paciente: conflito com a agenda atual, por isso 409
+    @ExceptionHandler(AtendimentoIndisponivelException.class)
+    public ResponseEntity<String> tratarAtendimentoIndisponivel(AtendimentoIndisponivelException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    // o pedido é inválido para aquele profissional (especialidade ou habilitação), por isso 400
+    @ExceptionHandler(ProfissionalIncompativelException.class)
+    public ResponseEntity<String> tratarProfissionalIncompativel(ProfissionalIncompativelException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
     // 3. Tratamento genérico para o "Paciente não encontrado" que definimos no Service
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> tratarErrosGerais(RuntimeException ex) {
