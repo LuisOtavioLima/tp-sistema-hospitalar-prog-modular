@@ -1,7 +1,6 @@
 package br.pucminas.sistema_hospitalar.controller;
 
-import br.pucminas.sistema_hospitalar.model.EspecialistaDeTeste;
-import br.pucminas.sistema_hospitalar.model.ProfissionalSaude;
+import br.pucminas.sistema_hospitalar.model.DadosDeTeste;
 import br.pucminas.sistema_hospitalar.repository.ProfissionalSaudeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,10 +43,10 @@ class ConsultaApiTest {
     @BeforeEach
     void preparar() throws Exception {
         mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        profissionalRepository.salvar(new ProfissionalSaude(null, "Ana", "CRM-1", "3199999", "ana@email.com") {
-        });
-        profissionalRepository.salvar(new EspecialistaDeTeste(null, "Bruno", "Cardiologia"));
-        post("/pacientes", "{\"nome\":\"Maria\",\"cpf\":\"52998224725\",\"email\":\"maria@email.com\"}")
+        // com o banco, o profissional precisa ser de uma classe concreta (entidade)
+        profissionalRepository.salvar(DadosDeTeste.clinico("Ana"));
+        profissionalRepository.salvar(DadosDeTeste.especialista("Bruno", "Cardiologia"));
+        post("/pacientes", paciente("Maria", "52998224725"))
                 .andExpect(status().isCreated());
     }
 
@@ -60,8 +59,14 @@ class ConsultaApiTest {
                 + ",\"data\":\"" + data + "\",\"horario\":\"" + horario + "\",\"motivo\":\"Check-up\"}";
     }
 
+    // o cadastro de paciente exige telefone, data de nascimento e endereço
+    private String paciente(String nome, String cpf) {
+        return "{\"nome\":\"" + nome + "\",\"cpf\":\"" + cpf + "\",\"email\":\"paciente@email.com\","
+                + "\"telefone\":\"31988887777\",\"dataNascimento\":\"1990-05-10\",\"endereco\":\"Rua A, 10\"}";
+    }
+
     private void cadastrarSegundoPaciente() throws Exception {
-        post("/pacientes", "{\"nome\":\"João\",\"cpf\":\"11144477735\",\"email\":\"joao@email.com\"}")
+        post("/pacientes", paciente("João", "11144477735"))
                 .andExpect(status().isCreated());
     }
 
