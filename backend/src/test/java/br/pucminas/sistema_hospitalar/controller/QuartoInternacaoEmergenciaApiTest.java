@@ -1,7 +1,5 @@
 package br.pucminas.sistema_hospitalar.controller;
 
-import br.pucminas.sistema_hospitalar.model.ProfissionalSaude;
-import br.pucminas.sistema_hospitalar.repository.ProfissionalSaudeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,22 +31,21 @@ class QuartoInternacaoEmergenciaApiTest {
     @Autowired
     private WebApplicationContext contexto;
 
-    @Autowired
-    private ProfissionalSaudeRepository profissionalRepository;
-
     private MockMvc mvc;
 
     @BeforeEach
     void preparar() throws Exception {
         mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        profissionalRepository.salvar(new ProfissionalSaude(null, "Ana", "CRM-1", "3199999", "ana@email.com") {
-        });
+        // com o banco, o profissional precisa ser de uma classe concreta, então cadastramos pela API
+        post("/profissionais", "{\"tipo\":\"CLINICO_GERAL\",\"nome\":\"Ana\",\"registroProfissional\":\"CRM-1\","
+                + "\"telefone\":\"3199999\",\"email\":\"ana@email.com\"}").andExpect(status().isCreated());
         post("/pacientes", paciente("Maria", "52998224725")).andExpect(status().isCreated());
         post("/pacientes", paciente("Joao", "11144477735")).andExpect(status().isCreated());
     }
 
     private String paciente(String nome, String cpf) {
-        return "{\"nome\":\"" + nome + "\",\"cpf\":\"" + cpf + "\",\"email\":\"p@email.com\"}";
+        return "{\"nome\":\"" + nome + "\",\"cpf\":\"" + cpf + "\",\"email\":\"p@email.com\","
+                + "\"telefone\":\"31988887777\",\"dataNascimento\":\"1990-05-10\",\"endereco\":\"Rua A, 10\"}";
     }
 
     private ResultActions post(String url, String corpo) throws Exception {

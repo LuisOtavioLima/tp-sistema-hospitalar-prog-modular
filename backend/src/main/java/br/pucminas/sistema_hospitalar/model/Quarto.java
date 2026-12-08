@@ -11,9 +11,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-// Mapeamento para o banco: cada quarto vira uma linha da tabela "quarto"
+// Mapeamento para o banco: cada quarto vira uma linha da tabela "quartos"
 @Entity
-@Table(name = "quarto")
+@Table(name = "quartos")
 public class Quarto {
 
     @Id

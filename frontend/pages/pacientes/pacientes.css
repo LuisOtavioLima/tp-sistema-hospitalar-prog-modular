@@ -8,6 +8,24 @@
     gap: 24px;
 }
 
+.pac-pagina dialog {
+    width: min(560px, calc(100% - 32px));
+    max-height: 90vh;
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--cor-secundaria);
+    border-radius: 8px;
+    color: var(--cor-texto);
+    background: var(--cor-fundo-secundaria);
+}
+
+.pac-pagina dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.pac-pagina dialog form { display: grid; gap: 14px; }
+.pac-pagina dialog label { display: grid; gap: 6px; font-size: .875rem; }
+.pac-pagina dialog input { min-height: 42px; padding: 8px 10px; border: 1px solid var(--cor-borda-forte); border-radius: 6px; font: inherit; }
+.pac-pagina dialog form > div { display: flex; justify-content: flex-end; gap: 8px; }
+.pac-vazio { padding: 20px; color: var(--cor-texto-suave); }
+
 .pac-suave {
     font-size: 0.8125rem;
     color: var(--cor-texto-suave);
