@@ -11,6 +11,19 @@ let consultas = [];
 let paginaAtual = 1;
 let profissionalDaAgenda = null;
 let segundaDaSemana = null; // primeiro dia da semana mostrada na agenda
+let profissionalEmEdicao = null; // null quando o modal está cadastrando um novo
+
+const NOMES_DOS_TIPOS = {
+    CLINICO_GERAL: "Médico clínico geral",
+    ESPECIALISTA: "Médico especialista",
+    CIRURGIAO: "Cirurgião",
+};
+
+// especialidade usada pelo back-end quando o campo fica em branco
+const ESPECIALIDADE_PADRAO = {
+    CLINICO_GERAL: "Clínica geral",
+    CIRURGIAO: "Cirurgia geral",
+};
 
 // chamado pelo roteador (utils.js) toda vez que a página de profissionais é aberta
 export async function init() {
@@ -20,7 +33,8 @@ export async function init() {
     profissionalDaAgenda = null;
 
     pagina.querySelector("[data-modal-alvo='modal-novo-profissional']")
-        .addEventListener("click", abrirModalCadastro);
+        .addEventListener("click", () => abrirModalCadastro());
+    document.getElementById("prof-excluir").addEventListener("click", excluirProfissional);
     document.querySelector("#modal-novo-profissional form").addEventListener("submit", salvarProfissional);
     document.getElementById("prof-tipo").addEventListener("change", liberarCampoEspecialidade);
 
@@ -145,18 +159,15 @@ function montarLinha(profissional) {
             <td class="prof-tabela__email">${escaparHtml(profissional.email || "—")}</td>
             <td><span class="prof-mono">${consultasHoje}</span> ${consultasHoje === 1 ? "consulta" : "consultas"}</td>
             <td class="prof-tabela__acoes">
-                <button type="button" class="prof-link" data-id="${profissional.id}">Agenda</button>
+                <button type="button" class="prof-link" data-acao="agenda" data-id="${profissional.id}">Agenda</button>
+                <button type="button" class="prof-link" data-acao="editar" data-id="${profissional.id}">Editar</button>
             </td>
         </tr>`;
 }
 
-// O back-end devolve a classe filha sem dizer o nome dela, então olhamos os campos
-// que só existem em cada uma (MedicoEspecialista tem especialidade, Cirurgiao tem procedimentos).
+// o back-end manda o tipo de cada profissional (CLINICO_GERAL, ESPECIALISTA ou CIRURGIAO)
 function tipoDoProfissional(profissional) {
-    if ("especialidade" in profissional) return "Médico especialista";
-    if ("procedimentosRealizados" in profissional) return "Cirurgião";
-    if ("consultasRealizadas" in profissional) return "Médico clínico geral";
-    return "Profissional da saúde";
+    return NOMES_DOS_TIPOS[profissional.tipo] ?? "Profissional da saúde";
 }
 
 function montarPaginacao(total) {
@@ -195,7 +206,12 @@ function trocarPagina(evento) {
 function tratarCliqueNaTabela(evento) {
     const botao = evento.target.closest("button[data-id]");
     if (!botao) return;
-    abrirAgenda(profissionais.find((p) => p.id === Number(botao.dataset.id)));
+    const profissional = profissionais.find((p) => p.id === Number(botao.dataset.id));
+    if (botao.dataset.acao === "editar") {
+        abrirModalCadastro(profissional);
+    } else {
+        abrirAgenda(profissional);
+    }
 }
 
 // ---------- consultas e disponibilidade ----------
@@ -287,21 +303,43 @@ function montarGrade() {
 
 // ---------- cadastro ----------
 
-function abrirModalCadastro() {
+// sem parâmetro abre o cadastro; com um profissional, abre a edição dele
+function abrirModalCadastro(profissional = null) {
+    profissionalEmEdicao = profissional;
     const modal = document.getElementById("modal-novo-profissional");
     modal.querySelector("form").reset();
+
+    const editando = profissional !== null;
+    document.getElementById("modal-novo-profissional-titulo").textContent =
+        editando ? "Editar profissional da saúde" : "Novo profissional da saúde";
+    document.getElementById("prof-salvar").textContent = editando ? "Salvar alterações" : "Salvar profissional";
+    document.getElementById("prof-excluir").hidden = !editando;
+    // o tipo define a classe do profissional no back-end, então não muda na edição
+    document.getElementById("prof-tipo").disabled = editando;
+
+    if (editando) {
+        document.getElementById("prof-nome").value = profissional.nome ?? "";
+        document.getElementById("prof-registro").value = profissional.registroProfissional ?? "";
+        document.getElementById("prof-tipo").value = profissional.tipo ?? "";
+        document.getElementById("prof-especialidade").value = profissional.especialidade ?? "";
+        document.getElementById("prof-telefone").value = profissional.telefone ?? "";
+        document.getElementById("prof-email").value = profissional.email ?? "";
+    }
     liberarCampoEspecialidade();
     esconderAlerta();
     modal.showModal();
 }
 
-// a especialidade só faz sentido para o médico especialista
+// todo profissional tem especialidade; só no especialista ela é obrigatória
 function liberarCampoEspecialidade() {
-    const especialista = document.getElementById("prof-tipo").value === "ESPECIALISTA";
+    const tipo = document.getElementById("prof-tipo").value;
     const campo = document.getElementById("prof-especialidade");
-    campo.disabled = !especialista;
-    campo.required = especialista;
-    if (!especialista) campo.value = "";
+    const dica = document.getElementById("prof-especialidade-dica");
+    campo.required = tipo === "ESPECIALISTA";
+    campo.placeholder = ESPECIALIDADE_PADRAO[tipo] ? `Em branco: ${ESPECIALIDADE_PADRAO[tipo]}` : "Ex.: Cardiologia";
+    dica.textContent = tipo === "ESPECIALISTA" || !tipo
+        ? "Obrigatória para médico especialista."
+        : `Opcional. Se ficar em branco, será "${ESPECIALIDADE_PADRAO[tipo]}".`;
 }
 
 async function salvarProfissional(evento) {
@@ -329,7 +367,11 @@ async function salvarProfissional(evento) {
     const botao = document.getElementById("prof-salvar");
     botao.disabled = true;
     try {
-        await api.post("/profissionais", dados);
+        if (profissionalEmEdicao) {
+            await api.put(`/profissionais/${profissionalEmEdicao.id}`, dados);
+        } else {
+            await api.post("/profissionais", dados);
+        }
         document.getElementById("modal-novo-profissional").close();
         await montarOpcoesDeEspecialidade();
         await carregarProfissionais();
@@ -338,6 +380,21 @@ async function salvarProfissional(evento) {
         mostrarAlerta(erro.message);
     } finally {
         botao.disabled = false;
+    }
+}
+
+async function excluirProfissional() {
+    if (!profissionalEmEdicao) return;
+    if (!confirm(`Excluir ${profissionalEmEdicao.nome}? Esta ação não pode ser desfeita.`)) return;
+
+    try {
+        await api.delete(`/profissionais/${profissionalEmEdicao.id}`);
+        document.getElementById("modal-novo-profissional").close();
+        await montarOpcoesDeEspecialidade();
+        await carregarProfissionais();
+    } catch (erro) {
+        // 409: o profissional já tem consultas ou internações e não pode ser apagado
+        mostrarAlerta(erro.message);
     }
 }
 

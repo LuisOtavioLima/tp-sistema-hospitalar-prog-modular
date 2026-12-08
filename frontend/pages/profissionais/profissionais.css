@@ -97,6 +97,22 @@
     background-color: var(--cor-fundo);
 }
 
+/* excluir, no rodapé do modal de edição (mesmo estilo da página de quartos) */
+.prof-botao--perigo {
+    margin-right: auto;
+    background-color: var(--cor-fundo-secundaria);
+    border-color: var(--cor-perigo);
+    color: var(--cor-perigo);
+}
+
+.prof-botao--perigo:hover {
+    background-color: var(--cor-alerta-fundo);
+}
+
+.prof-botao[hidden] {
+    display: none;
+}
+
 .prof-botao--icone {
     width: 44px;
     padding: 0;
