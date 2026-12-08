@@ -1,7 +1,13 @@
 package br.pucminas.sistema_hospitalar.model;
 
+@jakarta.persistence.Entity
+@jakarta.persistence.Table(name = "profissionais")
+@jakarta.persistence.Inheritance(strategy = jakarta.persistence.InheritanceType.SINGLE_TABLE)
+@jakarta.persistence.DiscriminatorColumn(name = "tipo_profissional")
 public abstract class ProfissionalSaude {
     
+    @jakarta.persistence.Id
+    @jakarta.persistence.GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
     private String nome;
     private String registroProfissional;

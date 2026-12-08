@@ -12,9 +12,9 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDate;
 
-// Mapeamento para o banco: tabela "internacao", ligada ao paciente, ao profissional e ao quarto
+// Mapeamento para o banco: tabela "internacoes", ligada ao paciente, ao profissional e ao quarto
 @Entity
-@Table(name = "internacao")
+@Table(name = "internacoes")
 public class Internacao {
 
     @Id

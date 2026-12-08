@@ -5,6 +5,8 @@ import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import java.time.LocalDateTime;
 
 
+@jakarta.persistence.Entity
+@jakarta.persistence.DiscriminatorValue("PROCEDIMENTO_CIRURGICO")
 public class ProcedimentoCirurgico extends Atendimento {
     private String descricao;
     private String tipoCirurgia;
@@ -12,7 +14,10 @@ public class ProcedimentoCirurgico extends Atendimento {
     private String observacoesPosOperatorias;
     private LocalDateTime dataHoraPrevista;
     private LocalDateTime dataHoraEfetiva;
+    @jakarta.persistence.ManyToOne
+    @jakarta.persistence.JoinColumn(name = "cirurgiao_id")
     private Cirurgiao cirurgiao;
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     private SituacaoProcedimento situacao = SituacaoProcedimento.AGENDADO;
 
     @Override
