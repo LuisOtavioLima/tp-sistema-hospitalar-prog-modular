@@ -41,9 +41,16 @@ export async function init() {
 }
 
 async function carregarTudo() {
+    // as consultas servem para a coluna "Hoje", o filtro de data e a agenda.
+    // Se elas falharem, a lista de profissionais continua aparecendo.
     try {
-        // as consultas servem para a coluna "Hoje", o filtro de data e a agenda
         consultas = await api.get("/consultas");
+    } catch (erro) {
+        consultas = [];
+        console.error("Não foi possível carregar as consultas:", erro.message);
+    }
+
+    try {
         await montarOpcoesDeEspecialidade();
         await carregarProfissionais();
     } catch (erro) {
