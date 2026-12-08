@@ -1,9 +1,12 @@
 package br.pucminas.sistema_hospitalar.controller;
 
+import br.pucminas.sistema_hospitalar.dto.ProfissionalRequest;
 import br.pucminas.sistema_hospitalar.model.ProfissionalSaude;
 import br.pucminas.sistema_hospitalar.model.ProcedimentoCirurgico;
 import br.pucminas.sistema_hospitalar.service.ProfissionalService; // Importe o service correto da sua arquitetura
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -17,6 +20,12 @@ public class ProfissionalController {
     // Injeção de dependência via construtor (recomendada pelo Spring)
     public ProfissionalController(ProfissionalService profissionalService) {
         this.profissionalService = profissionalService;
+    }
+
+    // Adicionado pelo Arthur (Sprint 3) para a tela de Profissionais conseguir cadastrar
+    @PostMapping
+    public ResponseEntity<ProfissionalSaude> cadastrar(@Valid @RequestBody ProfissionalRequest dados) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(profissionalService.cadastrar(dados));
     }
 
     @GetMapping

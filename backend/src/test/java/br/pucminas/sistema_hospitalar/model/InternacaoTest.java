@@ -1,5 +1,6 @@
 package br.pucminas.sistema_hospitalar.model;
 
+import br.pucminas.sistema_hospitalar.exception.QuartoSemVagasException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,8 +59,9 @@ class InternacaoTest {
         internacao.registrarEntrada();
         Internacao outra = novaInternacao(quarto);
 
-        assertThrows(RegraNegocioException.class, outra::registrarEntrada);
+        assertThrows(QuartoSemVagasException.class, outra::registrarEntrada);
         assertFalse(outra.isAtiva());
+        assertEquals(1, quarto.getOcupacaoAtual());
     }
 
     @Test
@@ -110,5 +112,24 @@ class InternacaoTest {
     void altaPrevistaAnteriorAEntradaEhRejeitada() {
         assertThrows(RegraNegocioException.class, () -> internacao.atualizar(ENTRADA.minusDays(1), null));
         assertEquals(ALTA_PREVISTA, internacao.getDataPrevistaAlta());
+    }
+
+    @Test
+    void internacaoSemQuartoOuSemPacienteEhRejeitada() {
+        ProfissionalSaude profissional = internacao.getProfissional();
+        Paciente paciente = internacao.getPaciente();
+
+        assertThrows(RegraNegocioException.class,
+                () -> new Internacao(paciente, profissional, null, ENTRADA, ALTA_PREVISTA, null));
+        assertThrows(RegraNegocioException.class,
+                () -> new Internacao(null, profissional, quarto, ENTRADA, ALTA_PREVISTA, null));
+    }
+
+    @Test
+    void altaSemDataEhRejeitadaENaoLiberaAVaga() {
+        internacao.registrarEntrada();
+
+        assertThrows(RegraNegocioException.class, () -> internacao.registrarAlta(null, null));
+        assertEquals(1, quarto.getOcupacaoAtual());
     }
 }

@@ -27,9 +27,13 @@ public class InternacaoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(dados));
     }
 
+    // GET /internacoes?pacienteId=1 devolve o histórico de internações do paciente.
+    // Também dá pra filtrar por quarto (?quartoId=) e por situação (?ativas=true/false).
     @GetMapping
-    public ResponseEntity<List<Internacao>> listarTodas() {
-        return ResponseEntity.ok(service.listarTodas());
+    public ResponseEntity<List<Internacao>> listar(@RequestParam(required = false) Long pacienteId,
+                                                   @RequestParam(required = false) Long quartoId,
+                                                   @RequestParam(required = false) Boolean ativas) {
+        return ResponseEntity.ok(service.listar(pacienteId, quartoId, ativas));
     }
 
     @GetMapping("/{id}")

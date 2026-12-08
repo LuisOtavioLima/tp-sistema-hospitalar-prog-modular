@@ -479,6 +479,103 @@
     border-top: 1px solid var(--cor-secundaria);
 }
 
+/* ---- estados da lista (carregando, vazia e erro) ---- */
+.qto-estado {
+    padding: 24px;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--cor-texto-suave);
+}
+
+.qto-estado[hidden] {
+    display: none;
+}
+
+.qto-estado--erro {
+    background-color: var(--cor-alerta-fundo);
+    border-color: var(--cor-alerta-borda);
+    color: var(--cor-alerta);
+}
+
+.qto-andares {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.qto-quarto__tipo {
+    font-size: 0.75rem;
+    color: var(--cor-texto-suave);
+}
+
+/* ---- mensagens dentro do modal ---- */
+.qto-alerta {
+    grid-column: 1 / -1;
+    padding: 12px 14px;
+    background-color: var(--cor-alerta-fundo);
+    border: 1px solid var(--cor-alerta-borda);
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--cor-alerta);
+}
+
+.qto-alerta[hidden] {
+    display: none;
+}
+
+.qto-botao--perigo {
+    margin-right: auto; /* empurra o excluir para a esquerda do rodapé */
+    background-color: var(--cor-fundo-secundaria);
+    border-color: var(--cor-perigo);
+    color: var(--cor-perigo);
+}
+
+.qto-botao--perigo:hover {
+    background-color: var(--cor-alerta-fundo);
+}
+
+.qto-botao[hidden] {
+    display: none;
+}
+
+a.qto-botao {
+    text-decoration: none;
+}
+
+.qto-botao:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.qto-modal__corpo--coluna {
+    grid-template-columns: 1fr;
+}
+
+/* ---- lista de ocupantes ---- */
+.qto-ocupantes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+}
+
+.qto-ocupantes li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: 6px;
+    font-size: 0.875rem;
+}
+
+.qto-ocupantes__detalhe {
+    font-size: 0.75rem;
+    color: var(--cor-texto-suave);
+}
+
 @media (max-width: 640px) {
     .qto-pagina {
         padding: 16px;
