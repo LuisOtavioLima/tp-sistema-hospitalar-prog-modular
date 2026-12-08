@@ -1,7 +1,5 @@
 package br.pucminas.sistema_hospitalar.controller;
 
-import br.pucminas.sistema_hospitalar.model.ProfissionalSaude;
-import br.pucminas.sistema_hospitalar.repository.ProfissionalSaudeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,22 +31,21 @@ class QuartoInternacaoEmergenciaApiTest {
     @Autowired
     private WebApplicationContext contexto;
 
-    @Autowired
-    private ProfissionalSaudeRepository profissionalRepository;
-
     private MockMvc mvc;
 
     @BeforeEach
     void preparar() throws Exception {
         mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        profissionalRepository.salvar(new ProfissionalSaude(null, "Ana", "CRM-1", "3199999", "ana@email.com") {
-        });
+        // com o banco, o profissional precisa ser de uma classe concreta, então cadastramos pela API
+        post("/profissionais", "{\"tipo\":\"CLINICO_GERAL\",\"nome\":\"Ana\",\"registroProfissional\":\"CRM-1\","
+                + "\"telefone\":\"3199999\",\"email\":\"ana@email.com\"}").andExpect(status().isCreated());
         post("/pacientes", paciente("Maria", "52998224725")).andExpect(status().isCreated());
         post("/pacientes", paciente("Joao", "11144477735")).andExpect(status().isCreated());
     }
 
     private String paciente(String nome, String cpf) {
-        return "{\"nome\":\"" + nome + "\",\"cpf\":\"" + cpf + "\",\"email\":\"p@email.com\"}";
+        return "{\"nome\":\"" + nome + "\",\"cpf\":\"" + cpf + "\",\"email\":\"p@email.com\","
+                + "\"telefone\":\"31988887777\",\"dataNascimento\":\"1990-05-10\",\"endereco\":\"Rua A, 10\"}";
     }
 
     private ResultActions post(String url, String corpo) throws Exception {
@@ -104,7 +101,7 @@ class QuartoInternacaoEmergenciaApiTest {
     }
 
     @Test
-    void numeroDeQuartoRepetidoRetorna409() throws Exception {
+    void numeroDeQuartoRepetidoRetorna400() throws Exception {
         post("/quartos", QUARTO_101).andExpect(status().isCreated());
         post("/quartos", QUARTO_101).andExpect(status().isBadRequest());
     }
@@ -120,6 +117,50 @@ class QuartoInternacaoEmergenciaApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].numeroIdentificacao").value(102));
+    }
+
+    @Test
+    void filtraQuartosPorDisponibilidadeEAndar() throws Exception {
+        post("/quartos", QUARTO_101).andExpect(status().isCreated());
+        post("/quartos", "{\"numeroIdentificacao\":201,\"andar\":2,\"capacidadeMaxima\":1,\"tipo\":\"UTI\"}")
+                .andExpect(status().isCreated());
+        post("/internacoes", INTERNACAO_PACIENTE_1).andExpect(status().isCreated()); // lota o 101
+
+        mvc.perform(get("/quartos").param("disponiveis", "true"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].numeroIdentificacao").value(201));
+        mvc.perform(get("/quartos").param("disponiveis", "false"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].numeroIdentificacao").value(101));
+        mvc.perform(get("/quartos").param("andar", "2"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].numeroIdentificacao").value(201));
+        // os filtros se somam: no 1º andar não sobrou quarto com vaga
+        mvc.perform(get("/quartos").param("disponiveis", "true").param("andar", "1"))
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void historicoDeInternacoesDoPacienteSaiDoMaisRecenteParaOMaisAntigo() throws Exception {
+        post("/quartos", "{\"numeroIdentificacao\":101,\"andar\":1,\"capacidadeMaxima\":2,\"tipo\":\"UTI\"}")
+                .andExpect(status().isCreated());
+        post("/internacoes", INTERNACAO_PACIENTE_1).andExpect(status().isCreated());
+        post("/internacoes/1/alta", "{\"data\":\"2026-11-04\"}").andExpect(status().isOk());
+        post("/internacoes", "{\"pacienteId\":1,\"profissionalId\":1,\"quartoId\":1,"
+                + "\"dataEntrada\":\"2026-11-20\",\"dataPrevistaAlta\":\"2026-11-25\"}")
+                .andExpect(status().isCreated());
+        post("/internacoes", INTERNACAO_PACIENTE_1.replace("\"pacienteId\":1", "\"pacienteId\":2"))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/internacoes").param("pacienteId", "1"))
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].dataEntrada").value("2026-11-20"))
+                .andExpect(jsonPath("$[0].quarto.numeroIdentificacao").value(101))
+                .andExpect(jsonPath("$[1].dataEntrada").value("2026-11-01"))
+                .andExpect(jsonPath("$[1].dataEfetivaAlta").value("2026-11-04"));
+        mvc.perform(get("/internacoes").param("ativas", "true")).andExpect(jsonPath("$", hasSize(2)));
+        mvc.perform(get("/internacoes").param("quartoId", "1").param("ativas", "false"))
+                .andExpect(jsonPath("$", hasSize(1)));
     }
 
     @Test
@@ -163,9 +204,11 @@ class QuartoInternacaoEmergenciaApiTest {
         post("/quartos", QUARTO_101).andExpect(status().isCreated());
         post("/internacoes", INTERNACAO_PACIENTE_1).andExpect(status().isCreated());
 
+        // QuartoSemVagasException -> 409 com a mensagem que aparece na tela
         post("/internacoes", INTERNACAO_PACIENTE_1.replace("\"pacienteId\":1", "\"pacienteId\":2"))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isConflict())
                 .andExpect(content().string(containsString("capacidade máxima")));
+        mvc.perform(get("/quartos/1")).andExpect(jsonPath("$.ocupacaoAtual").value(1));
     }
 
     @Test
@@ -181,7 +224,7 @@ class QuartoInternacaoEmergenciaApiTest {
     }
 
     @Test
-    void altaAnteriorAEntradaRetorna409() throws Exception {
+    void altaAnteriorAEntradaRetorna400() throws Exception {
         post("/quartos", QUARTO_101).andExpect(status().isCreated());
         post("/internacoes", INTERNACAO_PACIENTE_1).andExpect(status().isCreated());
 

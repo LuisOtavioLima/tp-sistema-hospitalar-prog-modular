@@ -4,13 +4,20 @@ import br.pucminas.sistema_hospitalar.dto.QuartoRequest;
 import br.pucminas.sistema_hospitalar.exception.RecursoNaoEncontradoException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import br.pucminas.sistema_hospitalar.model.Quarto;
+import br.pucminas.sistema_hospitalar.model.TipoQuarto;
 import br.pucminas.sistema_hospitalar.repository.QuartoRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 @Service
 public class QuartoService {
+
+    // ordena primeiro pelo andar e, dentro do andar, pelo número do quarto
+    private static final Comparator<Quarto> ORDEM_ANDAR_E_NUMERO =
+            Comparator.comparingInt(Quarto::getAndar).thenComparingInt(Quarto::getNumeroIdentificacao);
 
     private final QuartoRepository repository;
 
@@ -24,14 +31,34 @@ public class QuartoService {
         return repository.salvar(quarto);
     }
 
+    // Um único método de listagem: cada parâmetro preenchido vira um Predicate
+    // e eles são juntados com and(). Assim não precisa de um método por critério.
+    public List<Quarto> listar(Boolean disponiveis, Integer andar, TipoQuarto tipo) {
+        Predicate<Quarto> filtro = quarto -> true; // começa aceitando todos
+
+        if (disponiveis != null) {
+            Predicate<Quarto> temVaga = Quarto::verificarDisponibilidade;
+            filtro = filtro.and(disponiveis ? temVaga : temVaga.negate());
+        }
+        if (andar != null) {
+            filtro = filtro.and(quarto -> quarto.getAndar() == andar);
+        }
+        if (tipo != null) {
+            filtro = filtro.and(quarto -> quarto.getTipo() == tipo);
+        }
+
+        return repository.listarTodos().stream()
+                .filter(filtro)
+                .sorted(ORDEM_ANDAR_E_NUMERO)
+                .toList();
+    }
+
     public List<Quarto> listarTodos() {
-        return repository.listarTodos();
+        return listar(null, null, null);
     }
 
     public List<Quarto> listarDisponiveis() {
-        return repository.listarTodos().stream()
-                .filter(Quarto::verificarDisponibilidade)
-                .toList();
+        return listar(true, null, null);
     }
 
     public Quarto buscarPorId(Long id) {

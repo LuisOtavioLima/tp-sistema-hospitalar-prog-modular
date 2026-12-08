@@ -38,7 +38,9 @@ public class Paciente {
     private String endereco;
 
     // histórico médico
-    @jakarta.persistence.ElementCollection
+    // EAGER: o histórico vem junto com o paciente. Sem isso, montar o JSON de um paciente
+    // (ou de uma internação/consulta que mostra o paciente) dava LazyInitializationException.
+    @jakarta.persistence.ElementCollection(fetch = jakarta.persistence.FetchType.EAGER)
     @jakarta.persistence.CollectionTable(name = "paciente_historico", joinColumns = @jakarta.persistence.JoinColumn(name = "paciente_id"))
     @jakarta.persistence.Column(name = "registro", length = 2000)
     private List<String> historicoMedico = new ArrayList<>();

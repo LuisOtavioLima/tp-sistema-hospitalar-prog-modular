@@ -23,13 +23,9 @@
 
         <div class="prof-campo">
             <label for="prof-filtro-especialidade">Especialidade</label>
+            <!-- opções montadas pelo profissionais.js com as especialidades cadastradas -->
             <select id="prof-filtro-especialidade">
                 <option value="">Todas</option>
-                <option>Cardiologia</option>
-                <option>Clínica geral</option>
-                <option>Pediatria</option>
-                <option>Ortopedia</option>
-                <option>Enfermagem</option>
             </select>
         </div>
 
@@ -38,7 +34,7 @@
             <input type="date" id="prof-filtro-data" />
         </div>
 
-        <button type="button" class="prof-botao prof-botao--secundario">Limpar filtros</button>
+        <button type="button" class="prof-botao prof-botao--secundario" id="prof-limpar">Limpar filtros</button>
     </section>
 
     <section class="prof-card prof-lista" aria-label="Lista de profissionais">
@@ -55,193 +51,50 @@
                         <th scope="col">Ações</th>
                     </tr>
                 </thead>
-                <tbody>
+                <!-- linhas montadas pelo profissionais.js -->
+                <tbody id="prof-tabela-corpo">
                     <tr>
-                        <td class="prof-tabela__nome">Profissional 01</td>
-                        <td class="prof-mono">CRM-UF 000000</td>
-                        <td>Cardiologia</td>
-                        <td class="prof-mono">(00) 00000-0000</td>
-                        <td class="prof-tabela__email">profissional01@exemplo.com</td>
-                        <td><span class="prof-mono">00</span> consultas</td>
-                        <td class="prof-tabela__acoes">
-                            <button type="button" class="prof-link">Agenda</button>
-                            <button type="button" class="prof-link">Editar</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="prof-tabela__nome">Profissional 02</td>
-                        <td class="prof-mono">CRM-UF 000000</td>
-                        <td>Clínica geral</td>
-                        <td class="prof-mono">(00) 00000-0000</td>
-                        <td class="prof-tabela__email">profissional02@exemplo.com</td>
-                        <td><span class="prof-mono">00</span> consultas</td>
-                        <td class="prof-tabela__acoes">
-                            <button type="button" class="prof-link">Agenda</button>
-                            <button type="button" class="prof-link">Editar</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="prof-tabela__nome">Profissional 03</td>
-                        <td class="prof-mono">CRM-UF 000000</td>
-                        <td>Pediatria</td>
-                        <td class="prof-mono">(00) 00000-0000</td>
-                        <td class="prof-tabela__email">profissional03@exemplo.com</td>
-                        <td><span class="prof-mono">00</span> consultas</td>
-                        <td class="prof-tabela__acoes">
-                            <button type="button" class="prof-link">Agenda</button>
-                            <button type="button" class="prof-link">Editar</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="prof-tabela__nome">Profissional 04</td>
-                        <td class="prof-mono">CRM-UF 000000</td>
-                        <td>Ortopedia</td>
-                        <td class="prof-mono">(00) 00000-0000</td>
-                        <td class="prof-tabela__email">profissional04@exemplo.com</td>
-                        <td><span class="prof-mono">00</span> consultas</td>
-                        <td class="prof-tabela__acoes">
-                            <button type="button" class="prof-link">Agenda</button>
-                            <button type="button" class="prof-link">Editar</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="prof-tabela__nome">Profissional 05</td>
-                        <td class="prof-mono">COREN-UF 000000</td>
-                        <td>Enfermagem</td>
-                        <td class="prof-mono">(00) 00000-0000</td>
-                        <td class="prof-tabela__email">profissional05@exemplo.com</td>
-                        <td><span class="prof-mono">00</span> consultas</td>
-                        <td class="prof-tabela__acoes">
-                            <button type="button" class="prof-link">Agenda</button>
-                            <button type="button" class="prof-link">Editar</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="prof-tabela__nome">Profissional 06</td>
-                        <td class="prof-mono">CRM-UF 000000</td>
-                        <td>Clínica geral</td>
-                        <td class="prof-mono">(00) 00000-0000</td>
-                        <td class="prof-tabela__email">profissional06@exemplo.com</td>
-                        <td><span class="prof-mono">00</span> consultas</td>
-                        <td class="prof-tabela__acoes">
-                            <button type="button" class="prof-link">Agenda</button>
-                            <button type="button" class="prof-link">Editar</button>
-                        </td>
+                        <td colspan="7" class="prof-tabela__estado">Carregando profissionais…</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <nav class="prof-paginacao" aria-label="Paginação da lista de profissionais">
-            <span class="prof-paginacao__resumo">Mostrando 1–6 de 000 profissionais</span>
-            <div class="prof-paginacao__botoes">
-                <button type="button" class="prof-pagina-botao" disabled>Anterior</button>
-                <button type="button" class="prof-pagina-botao prof-pagina-botao--atual" aria-current="page">1</button>
-                <button type="button" class="prof-pagina-botao">2</button>
-                <button type="button" class="prof-pagina-botao">3</button>
-                <button type="button" class="prof-pagina-botao">Próxima</button>
-            </div>
+            <span class="prof-paginacao__resumo" id="prof-paginacao-resumo"></span>
+            <div class="prof-paginacao__botoes" id="prof-paginacao-botoes"></div>
         </nav>
     </section>
 
-    <section class="prof-card prof-disponibilidade" aria-labelledby="prof-disp-titulo">
+    <!-- aparece quando o usuário clica em "Agenda" de um profissional -->
+    <section class="prof-card prof-disponibilidade" id="prof-disponibilidade" aria-labelledby="prof-disp-titulo" hidden>
         <div class="prof-disponibilidade__topo">
             <div>
                 <h2 id="prof-disp-titulo" class="prof-secao-titulo">Disponibilidade semanal</h2>
-                <p class="prof-subtitulo">
-                    Profissional 01 · Cardiologia · <span class="prof-mono">CRM-UF 000000</span>
-                </p>
+                <p class="prof-subtitulo" id="prof-disp-profissional"></p>
             </div>
 
             <div class="prof-semana">
-                <button type="button" class="prof-botao prof-botao--icone" aria-label="Semana anterior">
+                <button type="button" class="prof-botao prof-botao--icone" id="prof-semana-anterior" aria-label="Semana anterior">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
                 </button>
-                <span class="prof-mono prof-semana__intervalo">dd/mm – dd/mm/aaaa</span>
-                <button type="button" class="prof-botao prof-botao--icone" aria-label="Próxima semana">
+                <span class="prof-mono prof-semana__intervalo" id="prof-semana-intervalo"></span>
+                <button type="button" class="prof-botao prof-botao--icone" id="prof-semana-proxima" aria-label="Próxima semana">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
                 </button>
-                <button type="button" class="prof-botao prof-botao--secundario">Editar disponibilidade</button>
+                <button type="button" class="prof-botao prof-botao--secundario" id="prof-fechar-agenda">Fechar agenda</button>
             </div>
         </div>
 
         <ul class="prof-legenda" aria-label="Legenda da grade">
             <li><span class="prof-legenda__amostra prof-slot--livre" aria-hidden="true"></span>Livre</li>
             <li><span class="prof-legenda__amostra prof-slot--consulta" aria-hidden="true"></span>Consulta agendada</li>
-            <li><span class="prof-legenda__amostra prof-slot--fora" aria-hidden="true"></span>Fora do expediente</li>
+            <li><span class="prof-legenda__amostra prof-slot--fora" aria-hidden="true"></span>Horário já passou</li>
         </ul>
 
         <div class="prof-tabela-wrapper" role="region" aria-label="Grade de disponibilidade da semana" tabindex="0">
-            <table class="prof-grade">
-                <thead>
-                    <tr>
-                        <td></td>
-                        <th scope="col">Seg dd/mm</th>
-                        <th scope="col">Ter dd/mm</th>
-                        <th scope="col">Qua dd/mm</th>
-                        <th scope="col">Qui dd/mm</th>
-                        <th scope="col">Sex dd/mm</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <th scope="row">08:00</th>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--fora">Fora</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">09:00</th>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--fora">Fora</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">10:00</th>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--fora">Fora</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">11:00</th>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--fora">Fora</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">14:00</th>
-                        <td class="prof-slot prof-slot--fora">Fora</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">15:00</th>
-                        <td class="prof-slot prof-slot--fora">Fora</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">16:00</th>
-                        <td class="prof-slot prof-slot--fora">Fora</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--consulta">Consulta</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                        <td class="prof-slot prof-slot--livre">Livre</td>
-                    </tr>
-                </tbody>
-            </table>
+            <!-- grade montada pelo profissionais.js a partir das consultas do profissional -->
+            <table class="prof-grade" id="prof-grade"></table>
         </div>
     </section>
 
@@ -259,6 +112,8 @@
             </header>
 
             <div class="prof-modal__corpo">
+                <div class="prof-alerta" id="prof-alerta" role="alert" hidden></div>
+
                 <div class="prof-campo prof-campo--largo">
                     <label for="prof-nome">Nome completo <span class="prof-obrigatorio" aria-hidden="true">*</span></label>
                     <input type="text" id="prof-nome" name="nome" placeholder="Nome do profissional" required />
@@ -271,15 +126,27 @@
                 </div>
 
                 <div class="prof-campo">
-                    <label for="prof-especialidade">Especialidade <span class="prof-obrigatorio" aria-hidden="true">*</span></label>
-                    <select id="prof-especialidade" name="especialidade" required>
+                    <label for="prof-tipo">Tipo <span class="prof-obrigatorio" aria-hidden="true">*</span></label>
+                    <select id="prof-tipo" name="tipo" required>
                         <option value="">Selecione…</option>
-                        <option>Cardiologia</option>
-                        <option>Clínica geral</option>
-                        <option>Pediatria</option>
-                        <option>Ortopedia</option>
-                        <option>Enfermagem</option>
+                        <option value="CLINICO_GERAL">Médico clínico geral</option>
+                        <option value="ESPECIALISTA">Médico especialista</option>
+                        <option value="CIRURGIAO">Cirurgião</option>
                     </select>
+                </div>
+
+                <div class="prof-campo">
+                    <label for="prof-especialidade">Especialidade</label>
+                    <input type="text" id="prof-especialidade" name="especialidade" list="prof-especialidades-sugeridas"
+                           placeholder="Ex.: Cardiologia" disabled />
+                    <datalist id="prof-especialidades-sugeridas">
+                        <option value="Cardiologia"></option>
+                        <option value="Pediatria"></option>
+                        <option value="Ortopedia"></option>
+                        <option value="Neurologia"></option>
+                        <option value="Dermatologia"></option>
+                    </datalist>
+                    <span class="prof-campo__dica">Obrigatória só para médico especialista.</span>
                 </div>
 
                 <div class="prof-campo">
@@ -295,7 +162,7 @@
 
             <footer class="prof-modal__rodape">
                 <button type="button" class="prof-botao prof-botao--secundario" data-fechar-modal>Cancelar</button>
-                <button type="button" class="prof-botao prof-botao--primario">Salvar profissional</button>
+                <button type="submit" class="prof-botao prof-botao--primario" id="prof-salvar">Salvar profissional</button>
             </footer>
 
         </form>

@@ -1,20 +1,31 @@
 package br.pucminas.sistema_hospitalar.model;
 
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-@jakarta.persistence.Entity
-@jakarta.persistence.DiscriminatorValue("EMERGENCIA")
+// Mapeamento para o banco. Os campos herdados (id, data, horário, paciente...) e a
+// estratégia de herança ficam no mapeamento de Atendimento, feito pelo Luís.
+// Todos os atendimentos ficam na mesma tabela; a coluna tipo_atendimento diz qual é qual.
+@Entity
+@DiscriminatorValue("EMERGENCIA")
 public class AtendimentoEmergencia extends Atendimento {
 
-    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    // sem nullable = false: na tabela única, as consultas comuns deixam essas colunas vazias
+    @Enumerated(EnumType.STRING)
     private PrioridadeAtendimento prioridade;
-    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+
+    @Enumerated(EnumType.STRING)
     private SituacaoEmergencia situacao = SituacaoEmergencia.AGUARDANDO;
 
-    protected AtendimentoEmergencia() { super(); }
+    // construtor vazio exigido pelo JPA
+    protected AtendimentoEmergencia() {
+    }
 
     public AtendimentoEmergencia(LocalDate data, LocalTime horario, Paciente paciente, String motivo,
                                  PrioridadeAtendimento prioridade) {

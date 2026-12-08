@@ -1,24 +1,49 @@
 package br.pucminas.sistema_hospitalar.model;
 
+import br.pucminas.sistema_hospitalar.exception.QuartoSemVagasException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
-@jakarta.persistence.Entity
-@jakarta.persistence.Table(name = "quartos")
+// Mapeamento para o banco: cada quarto vira uma linha da tabela "quartos"
+@Entity
+@Table(name = "quartos")
 public class Quarto {
 
-    @jakarta.persistence.Id
-    @jakarta.persistence.GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, unique = true) // o número não pode repetir no hospital
     private int numeroIdentificacao;
+
+    @Column(nullable = false)
     private int andar;
+
+    @Column(nullable = false)
     private int capacidadeMaxima;
+
+    @Column(nullable = false)
     private int ocupacaoAtual;
-    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+
+    // EnumType.STRING grava o nome ("UTI") em vez da posição no enum
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private TipoQuarto tipo;
-    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private SituacaoQuarto situacao;
 
-    protected Quarto() { }
+    // o JPA precisa de um construtor sem parâmetros para montar o objeto vindo do banco
+    protected Quarto() {
+    }
 
     public Quarto(int numeroIdentificacao, int andar, int capacidadeMaxima, TipoQuarto tipo) {
         atualizarDados(numeroIdentificacao, andar, capacidadeMaxima, tipo);
@@ -43,8 +68,9 @@ public class Quarto {
     }
 
     public void adicionarPaciente() {
+        // a ocupação nunca pode passar da capacidade máxima
         if (!verificarDisponibilidade()) {
-            throw new RegraNegocioException("O quarto " + numeroIdentificacao + " atingiu a capacidade máxima");
+            throw new QuartoSemVagasException(numeroIdentificacao, capacidadeMaxima);
         }
         ocupacaoAtual++;
         atualizarSituacao();

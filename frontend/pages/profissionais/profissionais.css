@@ -450,3 +450,46 @@
         grid-template-columns: 1fr;
     }
 }
+/* ---- estados da lista, alertas e agenda (Sprint 3) ---- */
+.prof-tabela td.prof-tabela__estado {
+    height: 96px;
+    text-align: center;
+    color: var(--cor-texto-suave);
+}
+
+.prof-tabela td.prof-tabela__estado--erro {
+    background-color: var(--cor-alerta-fundo);
+    color: var(--cor-alerta);
+}
+
+.prof-alerta {
+    grid-column: 1 / -1;
+    padding: 12px 14px;
+    background-color: var(--cor-alerta-fundo);
+    border: 1px solid var(--cor-alerta-borda);
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--cor-alerta);
+}
+
+.prof-alerta[hidden],
+.prof-disponibilidade[hidden] {
+    display: none;
+}
+
+.prof-campo input:disabled {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto-suave);
+}
+
+.prof-botao:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.prof-tipo {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--cor-texto-suave);
+}
