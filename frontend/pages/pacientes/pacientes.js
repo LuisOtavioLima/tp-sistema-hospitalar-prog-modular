@@ -1,4 +1,7 @@
-const API = "http://localhost:8080/pacientes";
+import { API_URL } from "../../assets/js/api.js";
+
+// endereço da API vem do api.js, igual nas outras páginas
+const API = `${API_URL}/pacientes`;
 
 export function init() {
     const root = document.querySelector(".pac-pagina");
@@ -13,15 +16,31 @@ export function init() {
     let selecionado = null;
 
     async function requisicao(url, options = {}) {
-        const resposta = await fetch(url, {
-            ...options,
-            headers: { "Content-Type": "application/json", ...options.headers }
-        });
+        let resposta;
+        try {
+            resposta = await fetch(url, {
+                ...options,
+                headers: { "Content-Type": "application/json", ...options.headers }
+            });
+        } catch {
+            throw new Error("não foi possível conectar ao servidor. Verifique se o back-end está rodando.");
+        }
         if (!resposta.ok) {
             const mensagem = await resposta.text();
-            throw new Error(mensagem || `Falha na API (${resposta.status})`);
+            throw new Error(lerMensagem(mensagem) || `Falha na API (${resposta.status})`);
         }
         return resposta.status === 204 ? null : resposta.json();
+    }
+
+    // erros de validação chegam como { "cpf": "CPF inválido", ... }: junta as mensagens
+    function lerMensagem(texto) {
+        try {
+            const json = JSON.parse(texto);
+            if (json && typeof json === "object") return Object.values(json).join(" ");
+        } catch {
+            // não era JSON: já é a mensagem
+        }
+        return texto;
     }
 
     function formatarData(data) {
@@ -51,7 +70,7 @@ export function init() {
             linha.append(elemento("span", paciente.nome, "pac-lista__nome"), elemento("span", paciente.cpf, "pac-mono"),
                 elemento("span", formatarData(paciente.dataNascimento), "pac-mono"), elemento("span", paciente.telefone, "pac-mono"),
                 elemento("span", paciente.email, "pac-lista__email"));
-            const acoes = elemento("span", null, "pac-lista__acoes");
+            const acoes = elemento("span", "", "pac-lista__acoes");
             const ver = elemento("button", "Ver", "pac-link"); ver.type = "button"; ver.addEventListener("click", () => selecionar(paciente));
             const editar = elemento("button", "Editar", "pac-link"); editar.type = "button"; editar.addEventListener("click", () => abrirFormulario(paciente));
             acoes.append(ver, editar);
@@ -75,7 +94,7 @@ export function init() {
             const registros = await requisicao(`${API}/${paciente.id}/atendimentos`);
             if (!registros.length) historico.append(elemento("li", "Nenhum atendimento registrado."));
             for (const registro of registros) {
-                const item = elemento("li", null, "pac-evento");
+                const item = elemento("li", "", "pac-evento");
                 item.append(elemento("span", registro.tipo), elemento("span", `${formatarData(registro.data)}${registro.horario ? ` · ${registro.horario.slice(0, 5)}` : ""}`, "pac-mono"),
                     elemento("strong", registro.descricao), elemento("span", registro.profissional ? `Profissional: ${registro.profissional}` : "Profissional não informado"),
                     elemento("span", `Situação: ${registro.situacao}`));
