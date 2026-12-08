@@ -73,7 +73,8 @@ export function init() {
             const acoes = elemento("span", "", "pac-lista__acoes");
             const ver = elemento("button", "Ver", "pac-link"); ver.type = "button"; ver.addEventListener("click", () => selecionar(paciente));
             const editar = elemento("button", "Editar", "pac-link"); editar.type = "button"; editar.addEventListener("click", () => abrirFormulario(paciente));
-            acoes.append(ver, editar);
+            const excluir = elemento("button", "Excluir", "pac-link"); excluir.type = "button"; excluir.addEventListener("click", () => remover(paciente));
+            acoes.append(ver, editar, excluir);
             linha.append(acoes);
             lista.append(linha);
         }
@@ -115,6 +116,25 @@ export function init() {
         root.querySelector("[data-form-titulo]").textContent = paciente ? "Editar paciente" : "Novo paciente";
         root.querySelector("[data-form-erro]").textContent = "";
         dialog.showModal();
+    }
+
+    // paciente com consultas ou internações não pode ser apagado: a API devolve 409 com o motivo
+    async function remover(paciente) {
+        if (!confirm(`Excluir ${paciente.nome}? Esta ação não pode ser desfeita.`)) return;
+        try {
+            await requisicao(`${API}/${paciente.id}`, { method: "DELETE" });
+            if (selecionado?.id === paciente.id) {
+                selecionado = null;
+                root.querySelector("[data-detalhe-titulo]").textContent = "Selecione um paciente";
+                root.querySelector("[data-detalhe]").replaceChildren();
+                root.querySelector("[data-historico]").replaceChildren();
+            }
+            await carregar();
+            status.textContent = "Paciente excluído.";
+        } catch (erro) {
+            // a mensagem da API já explica o motivo (ex.: paciente com internação)
+            status.textContent = erro.message;
+        }
     }
 
     async function carregar() {

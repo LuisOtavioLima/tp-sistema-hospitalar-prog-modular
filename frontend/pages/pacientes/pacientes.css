@@ -208,7 +208,7 @@
 
 .pac-lista__linha {
     display: grid;
-    grid-template-columns: 1.2fr 1.35fr 1fr 1.5fr 1.5fr 112px;
+    grid-template-columns: 1.2fr 1.35fr 1fr 1.5fr 1.5fr 170px;
     gap: 12px;
     align-items: center;
     min-height: 56px;
