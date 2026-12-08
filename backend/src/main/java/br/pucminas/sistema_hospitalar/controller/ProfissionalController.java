@@ -43,6 +43,23 @@ public class ProfissionalController {
         return ResponseEntity.ok(lista);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ProfissionalSaude> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(profissionalService.buscarPorId(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ProfissionalSaude> atualizar(@PathVariable Long id,
+                                                       @Valid @RequestBody ProfissionalRequest dados) {
+        return ResponseEntity.ok(profissionalService.atualizar(id, dados));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> remover(@PathVariable Long id) {
+        profissionalService.remover(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{id}/procedimentos")
     public ResponseEntity<List<ProcedimentoCirurgico>> listarProcedimentosPorProfissional(
             @PathVariable Long id) {
