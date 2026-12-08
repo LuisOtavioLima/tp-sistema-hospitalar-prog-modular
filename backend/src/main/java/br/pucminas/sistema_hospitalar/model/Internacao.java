@@ -4,18 +4,30 @@ import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 
 import java.time.LocalDate;
 
+@jakarta.persistence.Entity
+@jakarta.persistence.Table(name = "internacoes")
 public class Internacao {
 
+    @jakarta.persistence.Id
+    @jakarta.persistence.GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
     private LocalDate dataEntrada;
     private LocalDate dataPrevistaAlta;
     private LocalDate dataEfetivaAlta;
     private String observacoes;
     private String observacoesAlta;
+    @jakarta.persistence.ManyToOne
+    @jakarta.persistence.JoinColumn(name = "paciente_id")
     private Paciente paciente;
+    @jakarta.persistence.ManyToOne
+    @jakarta.persistence.JoinColumn(name = "profissional_id")
     private ProfissionalSaude profissional;
+    @jakarta.persistence.ManyToOne
+    @jakarta.persistence.JoinColumn(name = "quarto_id")
     private Quarto quarto;
     private boolean entradaRegistrada;
+
+    protected Internacao() { }
 
     public Internacao(Paciente paciente, ProfissionalSaude profissional, Quarto quarto,
                       LocalDate dataEntrada, LocalDate dataPrevistaAlta, String observacoes) {

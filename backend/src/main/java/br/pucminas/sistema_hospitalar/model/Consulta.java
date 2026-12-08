@@ -2,6 +2,7 @@ package br.pucminas.sistema_hospitalar.model;
 
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -9,14 +10,17 @@ import jakarta.persistence.Enumerated;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-// Mapeamento para o banco. Os campos herdados (id, data, horário, paciente, profissional, motivo)
-// e a estratégia de herança (@Inheritance) ficam no mapeamento de Atendimento, feito pelo Luís.
+// Os campos herdados e a herança em tabela única (SINGLE_TABLE) estão em Atendimento, feitos pelo Luís.
+// Por ser tabela única, as colunas daqui não podem ser NOT NULL: emergências e internações também ficam nela.
 @Entity
+@DiscriminatorValue("CONSULTA")
 public abstract class Consulta extends Atendimento {
 
-    // gravada pelo nome ("AGENDADA"), e não pela posição, para não quebrar se o enum ganhar valores
+    // gravada pelo nome ("AGENDADA"), e não pela posição, para não quebrar se o enum ganhar valores.
+    // Coluna própria: na tabela única, AtendimentoEmergencia também tem um campo "situacao", e o
+    // Hibernate restringe a coluna "situacao" aos valores da emergência, o que impedia salvar consultas.
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "situacao_consulta", length = 20)
     private SituacaoConsulta situacao = SituacaoConsulta.AGENDADA;
 
     @Column(length = 2000)
