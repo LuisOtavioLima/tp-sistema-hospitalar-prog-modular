@@ -3,12 +3,22 @@ package br.pucminas.sistema_hospitalar.model;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+@jakarta.persistence.Entity
+@jakarta.persistence.Table(name = "atendimentos")
+@jakarta.persistence.Inheritance(strategy = jakarta.persistence.InheritanceType.SINGLE_TABLE)
+@jakarta.persistence.DiscriminatorColumn(name = "tipo_atendimento")
 public abstract class Atendimento {
     
+    @jakarta.persistence.Id
+    @jakarta.persistence.GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
     private LocalDate data;
     private LocalTime horario;
-    private Paciente paciente; // Vai dar um pequeno erro até criarmos a classe Paciente
+    @jakarta.persistence.ManyToOne
+    @jakarta.persistence.JoinColumn(name = "paciente_id")
+    private Paciente paciente;
+    @jakarta.persistence.ManyToOne
+    @jakarta.persistence.JoinColumn(name = "profissional_id")
     private ProfissionalSaude profissional;
     private String motivo;
 

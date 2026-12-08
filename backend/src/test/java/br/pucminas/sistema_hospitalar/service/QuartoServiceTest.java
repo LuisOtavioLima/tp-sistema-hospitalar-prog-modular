@@ -7,19 +7,27 @@ import br.pucminas.sistema_hospitalar.model.TipoQuarto;
 import br.pucminas.sistema_hospitalar.repository.QuartoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Testa os filtros com Predicate e a ordenação dos quartos, sem subir o Spring
+// Testa os filtros com Predicate e a ordenação dos quartos, usando o banco H2 em memória
+// dos testes. O @DirtiesContext recria o banco a cada teste.
+@SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class QuartoServiceTest {
 
+    @Autowired
     private QuartoService service;
+    @Autowired
+    private QuartoRepository repository;
 
     @BeforeEach
     void preparar() {
-        service = new QuartoService(new QuartoRepository());
         // cadastrados fora de ordem de propósito, para testar a ordenação
         service.criar(new QuartoRequest(201, 2, 2, TipoQuarto.UTI));
         service.criar(new QuartoRequest(102, 1, 1, TipoQuarto.APARTAMENTO));
@@ -39,6 +47,7 @@ class QuartoServiceTest {
     void filtraPorDisponibilidade() {
         Quarto quarto102 = service.listar(null, null, TipoQuarto.APARTAMENTO).get(0);
         quarto102.adicionarPaciente(); // capacidade 1: agora está lotado
+        repository.salvar(quarto102);  // grava a nova ocupação no banco
 
         assertEquals(List.of(101, 201), numeros(service.listar(true, null, null)));
         assertEquals(List.of(102), numeros(service.listar(false, null, null)));
@@ -62,6 +71,7 @@ class QuartoServiceTest {
     void naoRemoveQuartoComPacienteInternado() {
         Quarto quarto = service.listar(null, null, TipoQuarto.UTI).get(0);
         quarto.adicionarPaciente();
+        repository.salvar(quarto);
 
         assertThrows(RegraNegocioException.class, () -> service.remover(quarto.getId()));
     }

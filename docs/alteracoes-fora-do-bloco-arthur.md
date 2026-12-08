@@ -82,6 +82,57 @@ saíram disso.
   de profissionais. Se quiser assumir o cadastro, pode substituir à vontade, mantendo o
   mesmo corpo da requisição.
 
+## Merge com a `main` (depois do PR #12 do Luís)
+
+O Luís colocou o banco H2 com Spring Data JPA. Os conflitos foram resolvidos assim:
+
+- **Mapeamento de `Quarto`, `Internacao` e `AtendimentoEmergencia`:** nós dois anotamos as
+  mesmas classes. Ficou a versão desta branch (com imports e comentários). Os nomes de
+  tabela passaram a ser os do Luís: `quartos` e `internacoes`. O
+  `@DiscriminatorValue("EMERGENCIA")` dele também entrou.
+- **`AtendimentoEmergencia` sem `nullable = false`:** todos os atendimentos ficam numa
+  tabela só (`SINGLE_TABLE`). Por isso, as colunas de prioridade e situação precisam
+  aceitar vazio, porque as consultas comuns não as preenchem.
+- **`QuartoSemVagasException`:** ficou a versão desta branch, que já monta a mensagem com o
+  número e a capacidade do quarto. O meu handler 409 saiu, porque o handler do Luís
+  (`tratarConflitoDeDisponibilidade`) já trata essa exceção com 409, e o Spring não sobe com
+  dois handlers para a mesma exceção.
+- **`pom.xml`:** saiu a dependência `jakarta.persistence-api` do item 2, porque agora ela
+  vem pelo `spring-boot-starter-data-jpa`.
+- **`utils.js`:** nós dois fizemos o roteador carregar o JS da página. Ficou a versão desta
+  branch, que também funciona para páginas sem `init()`.
+
+### 7. Histórico do paciente carregado junto (`Paciente`, parte do Luís)
+
+- **O que mudou:** `@ElementCollection(fetch = FetchType.EAGER)` no `historicoMedico`.
+- **Por quê:** a coleção vinha do banco só quando era usada (lazy). Na hora de montar o
+  JSON de um paciente, ou de uma internação que mostra o paciente, a conexão já estava
+  fechada e a API devolvia 500 (`LazyInitializationException`). Isso também acontecia no
+  `GET /pacientes`.
+
+### 8. Configuração de banco só para os testes (`src/test/resources`)
+
+- **O que mudou:** foi criado `backend/src/test/resources/application.properties`, com H2
+  em memória e o banco recriado a cada contexto.
+- **Por quê:** sem isso, os testes com `@SpringBootTest` gravavam no banco de
+  desenvolvimento (`./data`) e dependiam do que já estava lá.
+
+### Testes do meu bloco ajustados para o banco
+
+- O `InternacaoServiceTest` sobe o Spring com o banco de teste, e o
+  `QuartoInternacaoEmergenciaApiTest` cadastra o profissional pela API. Classes anônimas de
+  `ProfissionalSaude` não são entidades JPA.
+- O `InternacaoService` ganhou `@Transactional` nos métodos que gravam e passou a salvar o
+  paciente depois de escrever a alta no histórico.
+
+### Testes de outros blocos que quebraram com o banco (não alterei)
+
+- **`ConsultaApiTest`:** cadastra o profissional como classe anônima de
+  `ProfissionalSaude`, o que o JPA não aceita (16 erros). Dá para usar `new
+  MedicoClinicoGeral()` com os setters ou o `POST /profissionais`.
+- **`PacienteControllerTest` (Luís):** `deveCriarPacienteComSucesso` não envia telefone,
+  data de nascimento e endereço, que agora são obrigatórios, e recebe 400.
+
 ## Observações para os outros blocos (não alterei)
 
 - **JSON de `ProfissionalSaude` (Caio):** a resposta não diz qual é a classe filha. A tela
@@ -121,7 +172,7 @@ ordenação das emergências passou para o Pedro, então ele confirma essas linh
 
 ## Entrega final
 
-### 7. Layout do celular no `global.css` (Luís / Pedro)
+### 9. Layout do celular no `global.css` (Luís / Pedro)
 
 - **O que mudou:** foi adicionado um `@media (max-width: 768px)` no fim de
   `frontend/assets/css/global.css`. Nele:
