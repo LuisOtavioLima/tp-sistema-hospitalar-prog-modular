@@ -3,7 +3,9 @@ package br.pucminas.sistema_hospitalar.model;
 @jakarta.persistence.Entity
 @jakarta.persistence.DiscriminatorValue("ESPECIALISTA")
 public class MedicoEspecialista extends ProfissionalSaude implements PossuiEspecialidade {
-    private String especialidade;
+
+    // a especialidade fica em ProfissionalSaude; só o especialista implementa
+    // PossuiEspecialidade, então só ele atende consultas especializadas
 
     public MedicoEspecialista() {
         super();
@@ -11,10 +13,11 @@ public class MedicoEspecialista extends ProfissionalSaude implements PossuiEspec
 
     @Override
     public String getEspecialidade() {
-        return especialidade;
+        return super.getEspecialidade();
     }
 
-    public void setEspecialidade(String especialidade) {
-        this.especialidade = especialidade;
+    @Override
+    public String getTipo() {
+        return "ESPECIALISTA";
     }
 }

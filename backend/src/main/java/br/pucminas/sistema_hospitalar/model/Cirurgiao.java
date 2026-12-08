@@ -14,6 +14,18 @@ public class Cirurgiao extends ProfissionalSaude {
         super();
     }
 
+    // cadastros antigos (antes da especialidade valer para todos) ficam com o valor padrão
+    @Override
+    public String getEspecialidade() {
+        String especialidade = super.getEspecialidade();
+        return especialidade == null || especialidade.isBlank() ? "Cirurgia geral" : especialidade;
+    }
+
+    @Override
+    public String getTipo() {
+        return "CIRURGIAO";
+    }
+
     public List<ProcedimentoCirurgico> getProcedimentosRealizados() {
         return procedimentosRealizados;
     }
