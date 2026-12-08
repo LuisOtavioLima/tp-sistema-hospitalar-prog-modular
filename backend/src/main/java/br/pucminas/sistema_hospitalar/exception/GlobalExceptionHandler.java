@@ -35,15 +35,19 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage()); 
     }
 
-    // quarto lotado é um conflito com o estado atual do quarto, por isso 409
-    @ExceptionHandler(QuartoSemVagasException.class)
-    public ResponseEntity<String> tratarQuartoSemVagas(QuartoSemVagasException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
-    }
-
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<String> tratarNaoEncontrado(RecursoNaoEncontradoException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
+    @ExceptionHandler({AtendimentoIndisponivelException.class, QuartoSemVagasException.class})
+    public ResponseEntity<String> tratarConflitoDeDisponibilidade(RuntimeException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(ProfissionalIncompativelException.class)
+    public ResponseEntity<String> tratarProfissionalIncompativel(ProfissionalIncompativelException ex) {
+        return ResponseEntity.badRequest().body(ex.getMessage());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -56,12 +60,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Valor inválido para o parâmetro " + ex.getName());
     }
 
-    // 3. Tratamento genérico para o "Paciente não encontrado" que definimos no Service
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> tratarErrosGerais(RuntimeException ex) {
-        if (ex.getMessage().contains("não encontrado")) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage()); // Retorna 404
-        }
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Ocorreu um erro interno no servidor."); // Retorna 500
     }
 }

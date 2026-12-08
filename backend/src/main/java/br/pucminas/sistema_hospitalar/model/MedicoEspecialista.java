@@ -1,5 +1,7 @@
 package br.pucminas.sistema_hospitalar.model;
 
+@jakarta.persistence.Entity
+@jakarta.persistence.DiscriminatorValue("ESPECIALISTA")
 public class MedicoEspecialista extends ProfissionalSaude implements PossuiEspecialidade {
     private String especialidade;
 

@@ -14,6 +14,7 @@ import br.pucminas.sistema_hospitalar.repository.PacienteRepository;
 import br.pucminas.sistema_hospitalar.repository.ProfissionalSaudeRepository;
 import br.pucminas.sistema_hospitalar.repository.QuartoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
@@ -38,6 +39,9 @@ public class InternacaoService {
         this.quartoRepository = quartoRepository;
     }
 
+    // @Transactional: a ocupação do quarto e a internação são gravadas juntas.
+    // Se algo der errado no meio, nada fica salvo pela metade no banco.
+    @Transactional
     public Internacao criar(InternacaoRequest dados) {
         Paciente paciente = pacienteRepository.buscarPorId(dados.pacienteId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Paciente não encontrado"));
@@ -97,23 +101,27 @@ public class InternacaoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Internação não encontrada"));
     }
 
+    @Transactional
     public Internacao atualizar(Long id, InternacaoUpdateRequest dados) {
         Internacao internacao = buscarPorId(id);
         internacao.atualizar(dados.dataPrevistaAlta(), dados.observacoes());
         return repository.salvar(internacao);
     }
 
+    @Transactional
     public Internacao registrarAlta(Long id, AltaRequest dados) {
         Internacao internacao = buscarPorId(id);
         internacao.registrarAlta(dados.data(), dados.observacoes());
         quartoRepository.salvar(internacao.getQuarto()); // a alta liberou um leito
-        pacienteRepository.buscarPorId(internacao.getPaciente().getId())
-                .ifPresent(paciente -> paciente.adicionarNoHistorico(
-                        "Internação no quarto " + internacao.getQuarto().getNumeroIdentificacao()
-                                + " de " + internacao.getDataEntrada() + " a " + internacao.getDataEfetivaAlta()));
+
+        Paciente paciente = internacao.getPaciente();
+        paciente.adicionarNoHistorico("Internação no quarto " + internacao.getQuarto().getNumeroIdentificacao()
+                + " de " + internacao.getDataEntrada() + " a " + internacao.getDataEfetivaAlta());
+        pacienteRepository.salvar(paciente); // com o banco, o histórico só fica guardado se salvar
         return repository.salvar(internacao);
     }
 
+    @Transactional
     public void remover(Long id) {
         Internacao internacao = buscarPorId(id);
         // remover uma internação ativa também libera o leito
