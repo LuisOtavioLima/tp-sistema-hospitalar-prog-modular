@@ -14,6 +14,11 @@ public abstract class ProfissionalSaude {
     private String telefone;
     private String email;
 
+    // o enunciado pede especialidade para todo profissional: no especialista ela é obrigatória
+    // e define quais consultas especializadas ele atende; nos outros fica um valor padrão
+    // (ex.: "Clínica geral"). Fica numa coluna só, porque todos estão na mesma tabela.
+    private String especialidade;
+
     public ProfissionalSaude() {
     }
 
@@ -39,6 +44,13 @@ public abstract class ProfissionalSaude {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
+    public String getEspecialidade() { return especialidade; }
+    public void setEspecialidade(String especialidade) { this.especialidade = especialidade; }
+
+    // tipo do profissional no JSON ("CLINICO_GERAL", "ESPECIALISTA" ou "CIRURGIAO"),
+    // para o front-end não precisar adivinhar pela lista de campos; cada filha sobrescreve
+    public String getTipo() { return "PROFISSIONAL_DE_SAUDE"; }
 
     // compatibilidade entre profissional e especialidade: só quem tem especialidade
     // (MedicoEspecialista) pode atender, e precisa ser a mesma, sem diferenciar maiúsculas

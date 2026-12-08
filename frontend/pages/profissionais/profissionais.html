@@ -138,7 +138,7 @@
                 <div class="prof-campo">
                     <label for="prof-especialidade">Especialidade</label>
                     <input type="text" id="prof-especialidade" name="especialidade" list="prof-especialidades-sugeridas"
-                           placeholder="Ex.: Cardiologia" disabled />
+                           placeholder="Ex.: Cardiologia" />
                     <datalist id="prof-especialidades-sugeridas">
                         <option value="Cardiologia"></option>
                         <option value="Pediatria"></option>
@@ -146,7 +146,7 @@
                         <option value="Neurologia"></option>
                         <option value="Dermatologia"></option>
                     </datalist>
-                    <span class="prof-campo__dica">Obrigatória só para médico especialista.</span>
+                    <span class="prof-campo__dica" id="prof-especialidade-dica">Obrigatória para médico especialista.</span>
                 </div>
 
                 <div class="prof-campo">
@@ -161,6 +161,8 @@
             </div>
 
             <footer class="prof-modal__rodape">
+                <!-- só aparece na edição -->
+                <button type="button" class="prof-botao prof-botao--perigo" id="prof-excluir" hidden>Excluir</button>
                 <button type="button" class="prof-botao prof-botao--secundario" data-fechar-modal>Cancelar</button>
                 <button type="submit" class="prof-botao prof-botao--primario" id="prof-salvar">Salvar profissional</button>
             </footer>

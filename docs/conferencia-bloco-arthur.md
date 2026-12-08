@@ -59,8 +59,66 @@ Para isso funcionar, foram feitos dois ajustes, explicados em
 `docs/alteracoes-fora-do-bloco-arthur.md`: o histórico do paciente passou a ser carregado
 junto com o paciente, e o `InternacaoService` passou a salvar o paciente na alta.
 
+## Revisão final do projeto (com tudo mesclado na `main`)
+
+Com o trabalho dos quatro na `main`, refiz a conferência do sistema inteiro. As correções
+estão explicadas em `docs/alteracoes-fora-do-bloco-arthur.md` (itens 10 a 13).
+
+- **Testes:** a suíte inteira passa com `./mvnw test`: 148 testes (contando os testes
+  aninhados do Pedro), nenhuma falha.
+- **Subir do zero pelo README:** subi o backend com um banco novo e servi o frontend com
+  `python -m http.server 5500`. Com o banco vazio, as seis páginas mostram mensagens de lista
+  vazia.
+- **Dados reais:** cadastrei, pela API e pelas telas, pacientes, profissionais dos três
+  tipos, quartos em dois andares, consultas (uma concluída), internações (uma com alta) e uma
+  emergência. Conferi o dashboard, pacientes (edição mantendo o histórico, CPF repetido e CPF
+  inválido), quartos, internações (quarto lotado e paciente internado bloqueados, alta antes
+  da entrada recusada, alta liberando o leito), profissionais e consultas (horário ocupado
+  mostrando o erro e horário livre agendado).
+- **Celular (390 px):** nenhuma das seis páginas passa da largura da tela.
+- **Erro:** com o backend desligado, o dashboard e as páginas mostram o aviso de conexão.
+- **Regra 7:** reiniciei o backend e todos os dados continuaram iguais: pacientes,
+  consultas, internações, ocupação dos quartos, históricos e indicadores.
+- **Remoção protegida:** apagar um paciente com internação devolve 409 com mensagem clara,
+  e o paciente continua no banco.
+
+## Conferência com o enunciado (`PM_TRABALHOPRATICO-4.pdf`)
+
+As mudanças feitas para fechar as diferenças estão no item 14 de
+`docs/alteracoes-fora-do-bloco-arthur.md`. Depois delas, a suíte tem 153 testes, nenhuma falha.
+
+| Escopo do enunciado | Onde está |
+|---|---|
+| Gerenciamento de pacientes | `/pacientes` e página de pacientes (cadastrar, editar, excluir, buscar) |
+| Gerenciamento de profissionais | `/profissionais` e página de profissionais (cadastrar, editar, excluir, filtrar) |
+| Agendamento e controle de consultas | `/consultas` e página de consultas (agendar, confirmar, iniciar, concluir, cancelar, reagendar) |
+| Controle de internações | `/internacoes` e página de internações (internar, editar, alta) |
+| Gerenciamento de quartos | `/quartos` e página de quartos |
+| Controle de disponibilidade | horário do profissional e do paciente nas consultas, vagas dos quartos |
+| Histórico de atendimentos | `historicoMedico` do paciente e `GET /pacientes/{id}/atendimentos` |
+| Informações médicas e administrativas | `GET /indicadores` e dashboard |
+
+| Regra | Como é garantida | Teste |
+|---|---|---|
+| 1. Várias consultas e internações por paciente | relação de um paciente para vários atendimentos | `ConsultaServiceTest`, `QuartoInternacaoEmergenciaApiTest` (histórico de internações) |
+| 2. Consulta com profissional e paciente | campos obrigatórios no `ConsultaRequest` | `ConsultaApiTest` |
+| 3. Profissional sem dois atendimentos no mesmo horário | `AtendimentoIndisponivelException` (409) | `ConsultaServiceTest` |
+| 4. Internação com paciente e quarto disponível | `InternacaoService.criar` | `InternacaoServiceTest`, `QuartoInternacaoEmergenciaApiTest` |
+| 5. Capacidade do quarto | `QuartoSemVagasException` (409) | `QuartoTest`, `QuartoInternacaoEmergenciaApiTest` |
+| 6. Histórico | consulta concluída e alta gravam no histórico; editar o paciente não apaga | `PacienteRevisaoApiTest` |
+| 7. Disponibilidade e integridade | banco H2 em arquivo; remoção de registro em uso devolve 409 | `PacienteRevisaoApiTest`, `ProfissionalCadastroApiTest` |
+
+Os campos mínimos de cada entidade também batem com o enunciado; o único que faltava era a
+especialidade de todo profissional.
+
+Pela tela: editei e excluí profissionais (o que tem consulta mostra o 409), cadastrei um
+especialista (a especialidade fica obrigatória), conferi que só o especialista aparece na
+consulta especializada e excluí pacientes (o que tem internação mostra o 409). No celular
+(390 px) as páginas não passam da largura da tela.
+
 ## Pendências de outros blocos
 
-- **`ConsultaApiTest` e `PacienteControllerTest`:** quebraram com o banco e não são do meu
-  bloco. Os detalhes estão no documento de alterações.
+- **Procedimento cirúrgico e sala cirúrgica (Caio):** o modelo existe e tem testes, mas não
+  há `SalaCirurgica` nem endpoint para agendar, iniciar ou concluir um procedimento. Não fiz
+  porque seria funcionalidade nova num bloco que não é meu.
 - **Subir do zero pelo README (Luís):** refazer quando o README final estiver na `main`.

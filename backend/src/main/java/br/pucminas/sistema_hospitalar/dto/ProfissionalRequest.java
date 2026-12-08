@@ -16,7 +16,7 @@ public record ProfissionalRequest(
         @NotBlank(message = "O registro profissional é obrigatório")
         String registroProfissional,
 
-        // só usado quando o tipo é ESPECIALISTA
+        // obrigatória para ESPECIALISTA; nos outros tipos, se vier vazia, o service usa um padrão
         String especialidade,
 
         @NotBlank(message = "O telefone é obrigatório")

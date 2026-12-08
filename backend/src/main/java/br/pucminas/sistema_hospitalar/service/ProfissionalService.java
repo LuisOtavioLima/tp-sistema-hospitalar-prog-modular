@@ -1,6 +1,7 @@
 package br.pucminas.sistema_hospitalar.service;
 
 import br.pucminas.sistema_hospitalar.dto.ProfissionalRequest;
+import br.pucminas.sistema_hospitalar.exception.RecursoNaoEncontradoException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import br.pucminas.sistema_hospitalar.model.Cirurgiao;
 import br.pucminas.sistema_hospitalar.model.MedicoClinicoGeral;
@@ -28,32 +29,70 @@ public class ProfissionalService {
     // Adicionado pelo Arthur (Sprint 3): sem cadastro não havia como criar profissionais
     // pela tela, e a internação precisa de um profissional responsável.
     public ProfissionalSaude cadastrar(ProfissionalRequest dados) {
-        boolean registroRepetido = profissionalRepository.listarTodos().stream()
-                .anyMatch(p -> dados.registroProfissional().equalsIgnoreCase(p.getRegistroProfissional()));
-        if (registroRepetido) {
-            throw new RegraNegocioException("Já existe um profissional com o registro " + dados.registroProfissional());
-        }
-
+        validarRegistroUnico(dados.registroProfissional(), null);
         // cria a classe filha certa de acordo com o tipo escolhido na tela
         ProfissionalSaude profissional = switch (dados.tipo()) {
             case CLINICO_GERAL -> new MedicoClinicoGeral();
             case CIRURGIAO -> new Cirurgiao();
-            case ESPECIALISTA -> criarEspecialista(dados.especialidade());
+            case ESPECIALISTA -> new MedicoEspecialista();
         };
+        preencher(profissional, dados);
+        return profissionalRepository.salvar(profissional);
+    }
+
+    // Revisão final: o enunciado pede "gerenciamento de profissionais", então
+    // além de listar e cadastrar também dá para buscar, editar e remover.
+    public ProfissionalSaude buscarPorId(Long id) {
+        return profissionalRepository.buscarPorId(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Profissional não encontrado"));
+    }
+
+    public ProfissionalSaude atualizar(Long id, ProfissionalRequest dados) {
+        ProfissionalSaude profissional = buscarPorId(id);
+        // o tipo define a classe do objeto (clínico, especialista ou cirurgião), então não muda
+        if (!profissional.getTipo().equals(dados.tipo().name())) {
+            throw new RegraNegocioException("Não é possível mudar o tipo de um profissional já cadastrado");
+        }
+        validarRegistroUnico(dados.registroProfissional(), id);
+        preencher(profissional, dados);
+        return profissionalRepository.salvar(profissional);
+    }
+
+    // se o profissional já tiver consultas ou internações, o banco recusa e a API devolve 409
+    public void remover(Long id) {
+        buscarPorId(id);
+        profissionalRepository.remover(id);
+    }
+
+    private void validarRegistroUnico(String registro, Long idIgnorado) {
+        boolean registroRepetido = profissionalRepository.listarTodos().stream()
+                .filter(p -> !p.getId().equals(idIgnorado))
+                .anyMatch(p -> registro.equalsIgnoreCase(p.getRegistroProfissional()));
+        if (registroRepetido) {
+            throw new RegraNegocioException("Já existe um profissional com o registro " + registro);
+        }
+    }
+
+    private void preencher(ProfissionalSaude profissional, ProfissionalRequest dados) {
         profissional.setNome(dados.nome());
         profissional.setRegistroProfissional(dados.registroProfissional());
         profissional.setTelefone(dados.telefone());
         profissional.setEmail(dados.email());
-        return profissionalRepository.salvar(profissional);
+        profissional.setEspecialidade(definirEspecialidade(dados));
     }
 
-    private MedicoEspecialista criarEspecialista(String especialidade) {
-        if (especialidade == null || especialidade.isBlank()) {
-            throw new RegraNegocioException("O médico especialista exige uma especialidade");
+    // o especialista precisa informar a especialidade; clínico e cirurgião podem informar
+    // (ex.: "Cirurgia cardíaca") ou ficam com um valor padrão
+    private String definirEspecialidade(ProfissionalRequest dados) {
+        String informada = dados.especialidade() == null ? "" : dados.especialidade().trim();
+        if (!informada.isEmpty()) {
+            return informada;
         }
-        MedicoEspecialista especialista = new MedicoEspecialista();
-        especialista.setEspecialidade(especialidade.trim());
-        return especialista;
+        return switch (dados.tipo()) {
+            case ESPECIALISTA -> throw new RegraNegocioException("O médico especialista exige uma especialidade");
+            case CLINICO_GERAL -> "Clínica geral";
+            case CIRURGIAO -> "Cirurgia geral";
+        };
     }
 
     public List<ProfissionalSaude> buscarPorEspecialidade(String especialidade) {

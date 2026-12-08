@@ -1,7 +1,6 @@
 package br.pucminas.sistema_hospitalar.repository;
 
 import br.pucminas.sistema_hospitalar.model.ProfissionalSaude;
-import br.pucminas.sistema_hospitalar.model.MedicoEspecialista;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
@@ -20,9 +19,9 @@ public class ProfissionalSaudeRepository {
         return true;
     }
     public List<ProfissionalSaude> buscarPorEspecialidade(String especialidade) {
-        return listarTodos().stream().filter(MedicoEspecialista.class::isInstance)
-                .map(MedicoEspecialista.class::cast)
+        // agora todo profissional tem especialidade, então o filtro vale para todos
+        return listarTodos().stream()
                 .filter(p -> p.getEspecialidade() != null && p.getEspecialidade().toLowerCase(Locale.ROOT).equals(especialidade.toLowerCase(Locale.ROOT)))
-                .map(ProfissionalSaude.class::cast).toList();
+                .toList();
     }
 }

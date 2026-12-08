@@ -7,6 +7,7 @@ import br.pucminas.sistema_hospitalar.repository.InternacaoRepository;
 import br.pucminas.sistema_hospitalar.repository.AtendimentoEmergenciaRepository;
 import br.pucminas.sistema_hospitalar.repository.ProcedimentoCirurgicoRepository;
 import br.pucminas.sistema_hospitalar.exception.RecursoNaoEncontradoException;
+import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import br.pucminas.sistema_hospitalar.dto.RegistroHistoricoResponse;
 import br.pucminas.sistema_hospitalar.model.Consulta;
 import br.pucminas.sistema_hospitalar.model.Internacao;
@@ -39,7 +40,19 @@ public class PacienteService {
     }
 
     public Paciente salvar(Paciente paciente) {
+        validarCpfUnico(paciente.getCpf(), null);
         return repository.salvar(paciente);
+    }
+
+    // o CPF identifica o paciente: dois cadastros com o mesmo CPF misturariam históricos
+    private void validarCpfUnico(String cpf, Long idIgnorado) {
+        String somenteNumeros = cpf == null ? "" : cpf.replaceAll("\\D", "");
+        boolean repetido = repository.listarTodos().stream()
+                .filter(p -> !p.getId().equals(idIgnorado))
+                .anyMatch(p -> p.getCpf() != null && p.getCpf().replaceAll("\\D", "").equals(somenteNumeros));
+        if (repetido) {
+            throw new RegraNegocioException("Já existe um paciente cadastrado com o CPF " + cpf);
+        }
     }
 
     public List<Paciente> listarTodos() {
@@ -53,7 +66,11 @@ public class PacienteService {
 
     public Paciente atualizar(Long id, Paciente pacienteAtualizado) {
         Paciente pacienteExistente = buscarPorId(id);
+        validarCpfUnico(pacienteAtualizado.getCpf(), id);
         pacienteAtualizado.setId(pacienteExistente.getId());
+        // o formulário de edição não envia o histórico médico; sem esta linha,
+        // salvar o paciente editado apagava todo o histórico dele (regra 6)
+        pacienteAtualizado.setHistoricoMedico(pacienteExistente.getHistoricoMedico());
         return repository.salvar(pacienteAtualizado);
     }
 

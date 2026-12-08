@@ -33,7 +33,8 @@ public class PacienteControllerTest {
     public void deveCriarPacienteComSucesso() throws Exception {
         // CPF válido gerado matematicamente apenas para o teste passar
         Paciente paciente = new Paciente(null, "José Maria", "52998224725", "jose@email.com", "31999999999", LocalDate.of(2000, 1, 1));
-        
+        paciente.setEndereco("Rua A, 10"); // o endereço passou a ser obrigatório
+
         Mockito.when(service.salvar(Mockito.any(Paciente.class))).thenReturn(paciente);
 
         mockMvc.perform(post("/pacientes")

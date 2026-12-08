@@ -1,5 +1,8 @@
 package br.pucminas.sistema_hospitalar.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -14,6 +17,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // 1. Tratamento para os erros de validação (@Valid do CPF, Email, NotBlank, etc.)
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -60,8 +65,19 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Valor inválido para o parâmetro " + ex.getName());
     }
 
+    // remover algo que ainda é usado em outro registro (ex.: paciente com consultas ou
+    // internações) é barrado pelo banco; devolvemos 409 com uma mensagem clara em vez de 500
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<String> tratarRegistroEmUso(DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body("Não é possível concluir a operação: o registro está ligado a outros dados do sistema "
+                        + "(por exemplo, consultas ou internações).");
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> tratarErrosGerais(RuntimeException ex) {
+        // registra o erro no console do back-end, senão a causa do 500 fica escondida
+        LOGGER.error("Erro inesperado ao processar a requisição", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Ocorreu um erro interno no servidor."); // Retorna 500
     }
 }

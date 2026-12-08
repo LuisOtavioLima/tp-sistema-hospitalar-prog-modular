@@ -13,6 +13,18 @@ public class MedicoClinicoGeral extends ProfissionalSaude {
         super();
     }
 
+    // cadastros antigos (antes da especialidade valer para todos) ficam com o valor padrão
+    @Override
+    public String getEspecialidade() {
+        String especialidade = super.getEspecialidade();
+        return especialidade == null || especialidade.isBlank() ? "Clínica geral" : especialidade;
+    }
+
+    @Override
+    public String getTipo() {
+        return "CLINICO_GERAL";
+    }
+
     public void registrarConsulta(String consulta) {
         this.consultasRealizadas.add(consulta);
     }

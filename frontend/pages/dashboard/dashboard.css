@@ -69,6 +69,11 @@
     cursor: pointer;
 }
 
+/* os botões do cabeçalho e de alta são links para outras páginas */
+a.dash-botao {
+    text-decoration: none;
+}
+
 .dash-botao--primario {
     background-color: var(--cor-primaria);
     border-color: var(--cor-primaria);
@@ -325,6 +330,31 @@
 .dash-grafico__coluna span {
     font-size: 0.75rem;
     color: var(--cor-texto-suave);
+}
+
+/* aviso quando a API não responde */
+.dash-estado {
+    padding: 16px 20px;
+    background-color: var(--cor-alerta-fundo);
+    border: 1px solid var(--cor-alerta-borda);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: var(--cor-alerta);
+}
+
+.dash-estado[hidden] {
+    display: none;
+}
+
+/* listas e tabelas sem nenhum item */
+.dash-vazio {
+    padding: 16px 0;
+    font-size: 0.875rem;
+    color: var(--cor-texto-suave);
+}
+
+td.dash-vazio {
+    text-align: center;
 }
 
 @media (max-width: 900px) {

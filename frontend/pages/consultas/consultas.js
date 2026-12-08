@@ -106,6 +106,12 @@ function dataAgenda() {
     return elemento("#consultas-filtros").elements.data.value || hojeIso();
 }
 
+// todo profissional tem especialidade (ex.: "Clínica geral"), mas só o médico especialista
+// atende consulta especializada; o tipo vem no JSON da API
+function ehEspecialista(profissional) {
+    return profissional.tipo === "ESPECIALISTA" && Boolean(profissional.especialidade);
+}
+
 function descreverProfissional(profissional) {
     if (profissional.especialidade) {
         return profissional.especialidade;
@@ -367,7 +373,7 @@ function preencherProfissionaisDoModal(form, selecionado) {
     const especialidade = form.elements.especialidade.value;
     // na consulta especializada, só aparecem os profissionais daquela especialidade
     const lista = especializada
-        ? estado.profissionais.filter((p) => p.especialidade && p.especialidade.toLowerCase() === especialidade.toLowerCase())
+        ? estado.profissionais.filter((p) => ehEspecialista(p) && p.especialidade.toLowerCase() === especialidade.toLowerCase())
         : estado.profissionais;
     form.elements.profissionalId.innerHTML = opcoes(lista, rotuloProfissional, lista.length ? null : "Nenhum profissional disponível");
     if (selecionado && lista.some((p) => String(p.id) === String(selecionado))) {
@@ -389,7 +395,7 @@ function abrirModalConsulta(consulta = null, sugestao = {}) {
     form.reset();
     mostrarErroNoModal(modal, "");
 
-    const especialidades = [...new Set(estado.profissionais.map((p) => p.especialidade).filter(Boolean))].sort();
+    const especialidades = [...new Set(estado.profissionais.filter(ehEspecialista).map((p) => p.especialidade))].sort();
     form.elements.especialidade.innerHTML = especialidades.length
         ? especialidades.map((e) => `<option>${escaparHtml(e)}</option>`).join("")
         : `<option value="">Nenhum especialista cadastrado</option>`;
@@ -419,7 +425,7 @@ function abrirModalConsulta(consulta = null, sugestao = {}) {
         form.elements.horario.value = sugestao.horario ?? "";
         const profissional = estado.profissionais.find((p) => String(p.id) === String(sugestao.profissionalId));
         // clicou no horário livre de um especialista: já sugere a consulta especializada
-        if (profissional?.especialidade) {
+        if (profissional && ehEspecialista(profissional)) {
             form.elements.tipo.value = "ESPECIALIZADA";
             form.elements.especialidade.value = profissional.especialidade;
         }
