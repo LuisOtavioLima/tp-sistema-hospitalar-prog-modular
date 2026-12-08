@@ -100,8 +100,12 @@ public class ConsultaService {
     public Consulta concluir(Long id, String observacoes) {
         Consulta consulta = buscarPorId(id);
         consulta.concluir(observacoes);
-        pacienteRepository.buscarPorId(consulta.getPaciente().getId())
-                .ifPresent(paciente -> paciente.adicionarNoHistorico(consulta.resumo()));
+        // com o banco, o paciente buscado não fica "vigiado" fora de uma transação,
+        // então o histórico só é gravado se o paciente for salvo de novo
+        pacienteRepository.buscarPorId(consulta.getPaciente().getId()).ifPresent(paciente -> {
+            paciente.adicionarNoHistorico(consulta.resumo());
+            pacienteRepository.salvar(paciente);
+        });
         return repository.salvar(consulta);
     }
 
