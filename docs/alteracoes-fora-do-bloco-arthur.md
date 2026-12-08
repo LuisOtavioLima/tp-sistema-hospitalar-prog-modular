@@ -245,6 +245,31 @@ saíram. Os botões do cabeçalho viraram links para as páginas de internaçõe
   endpoints com o responsável de cada recurso, tabela de erros e aviso de apagar
   `backend/data` quando o banco local for de uma versão antiga.
 
+### 14. Alinhamento com o enunciado (`PM_TRABALHOPRATICO-4.pdf`)
+
+Comparei o sistema com o enunciado do professor. Dois pontos não batiam:
+
+- **Especialidade de todo profissional (Caio).** O enunciado lista "especialidade" entre os
+  dados mínimos de qualquer profissional, mas só o `MedicoEspecialista` tinha esse campo.
+  O campo subiu para `ProfissionalSaude`. Para o especialista ele continua obrigatório; o
+  clínico geral e o cirurgião recebem "Clínica geral" e "Cirurgia geral" quando o campo vem
+  vazio (também vale para os registros antigos do banco). Só o especialista continua
+  atendendo consulta especializada, porque só ele implementa `PossuiEspecialidade`.
+  O JSON do profissional passou a trazer o campo `tipo` (`CLINICO_GERAL`, `ESPECIALISTA` ou
+  `CIRURGIAO`).
+- **Gerenciamento de profissionais (Caio).** Só dava para cadastrar e listar. Entraram
+  `GET`, `PUT` e `DELETE /profissionais/{id}`. A edição não deixa trocar o tipo, e remover um
+  profissional com consultas ou internações devolve 409. Na página de profissionais, o botão
+  "Editar" abre o mesmo modal do cadastro, com o botão "Excluir".
+- **Consultas (Pedro).** Como agora todo profissional tem especialidade, o `consultas.js`
+  passou a usar só os especialistas (`ehEspecialista`) na lista de especialidades e de
+  profissionais da consulta especializada. Antes, "Clínica geral" apareceria como opção.
+- **Pacientes (Luís).** Faltava remover paciente pela tela. Cada linha ganhou o botão
+  "Excluir", com confirmação. Se o paciente tiver consultas ou internações, aparece a
+  mensagem do 409.
+- Testes novos em `ProfissionalCadastroApiTest` (especialidade padrão, edição, troca de tipo
+  recusada, remoção e remoção com internação).
+
 ### Pendências do bloco do Caio (não fiz, porque seria funcionalidade nova)
 
 - Não existe `SalaCirurgica` nem endpoint para criar, iniciar ou concluir procedimento

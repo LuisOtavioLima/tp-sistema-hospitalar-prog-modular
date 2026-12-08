@@ -82,6 +82,40 @@ estão explicadas em `docs/alteracoes-fora-do-bloco-arthur.md` (itens 10 a 13).
 - **Remoção protegida:** apagar um paciente com internação devolve 409 com mensagem clara,
   e o paciente continua no banco.
 
+## Conferência com o enunciado (`PM_TRABALHOPRATICO-4.pdf`)
+
+As mudanças feitas para fechar as diferenças estão no item 14 de
+`docs/alteracoes-fora-do-bloco-arthur.md`. Depois delas, a suíte tem 153 testes, nenhuma falha.
+
+| Escopo do enunciado | Onde está |
+|---|---|
+| Gerenciamento de pacientes | `/pacientes` e página de pacientes (cadastrar, editar, excluir, buscar) |
+| Gerenciamento de profissionais | `/profissionais` e página de profissionais (cadastrar, editar, excluir, filtrar) |
+| Agendamento e controle de consultas | `/consultas` e página de consultas (agendar, confirmar, iniciar, concluir, cancelar, reagendar) |
+| Controle de internações | `/internacoes` e página de internações (internar, editar, alta) |
+| Gerenciamento de quartos | `/quartos` e página de quartos |
+| Controle de disponibilidade | horário do profissional e do paciente nas consultas, vagas dos quartos |
+| Histórico de atendimentos | `historicoMedico` do paciente e `GET /pacientes/{id}/atendimentos` |
+| Informações médicas e administrativas | `GET /indicadores` e dashboard |
+
+| Regra | Como é garantida | Teste |
+|---|---|---|
+| 1. Várias consultas e internações por paciente | relação de um paciente para vários atendimentos | `ConsultaServiceTest`, `QuartoInternacaoEmergenciaApiTest` (histórico de internações) |
+| 2. Consulta com profissional e paciente | campos obrigatórios no `ConsultaRequest` | `ConsultaApiTest` |
+| 3. Profissional sem dois atendimentos no mesmo horário | `AtendimentoIndisponivelException` (409) | `ConsultaServiceTest` |
+| 4. Internação com paciente e quarto disponível | `InternacaoService.criar` | `InternacaoServiceTest`, `QuartoInternacaoEmergenciaApiTest` |
+| 5. Capacidade do quarto | `QuartoSemVagasException` (409) | `QuartoTest`, `QuartoInternacaoEmergenciaApiTest` |
+| 6. Histórico | consulta concluída e alta gravam no histórico; editar o paciente não apaga | `PacienteRevisaoApiTest` |
+| 7. Disponibilidade e integridade | banco H2 em arquivo; remoção de registro em uso devolve 409 | `PacienteRevisaoApiTest`, `ProfissionalCadastroApiTest` |
+
+Os campos mínimos de cada entidade também batem com o enunciado; o único que faltava era a
+especialidade de todo profissional.
+
+Pela tela: editei e excluí profissionais (o que tem consulta mostra o 409), cadastrei um
+especialista (a especialidade fica obrigatória), conferi que só o especialista aparece na
+consulta especializada e excluí pacientes (o que tem internação mostra o 409). No celular
+(390 px) as páginas não passam da largura da tela.
+
 ## Pendências de outros blocos
 
 - **Procedimento cirúrgico e sala cirúrgica (Caio):** o modelo existe e tem testes, mas não

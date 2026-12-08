@@ -95,7 +95,7 @@ formato `HH:mm`.
 | Indicadores | `GET /indicadores?inicio=&fim=` (consultas realizadas no período, atendimentos por modalidade e por profissional, quartos disponíveis e ocupados) | Luís |
 | Consultas | `/consultas` e as ações `/confirmar`, `/iniciar`, `/concluir`, `/cancelar`, `/nao-compareceu`, `/reagendar` e `/observacoes` | Pedro |
 | Emergências | `/consultas/emergencias`, ordenadas da prioridade mais crítica para a menor | Pedro |
-| Profissionais | `GET /profissionais?especialidade=`, `POST /profissionais`, `GET /profissionais/{id}/procedimentos` | Caio |
+| Profissionais | `GET /profissionais?especialidade=`, `POST /profissionais`, `GET/PUT/DELETE /profissionais/{id}`, `GET /profissionais/{id}/procedimentos` | Caio |
 | Quartos | `/quartos?disponiveis=&andar=&tipo=` e CRUD em `/quartos/{id}` | Arthur |
 | Internações | `/internacoes?pacienteId=&quartoId=&ativas=`, CRUD e `POST /internacoes/{id}/alta` | Arthur |
 
@@ -105,6 +105,11 @@ As listas completas, com o corpo de cada requisição e os erros, estão em
 
 O cadastro de pacientes exige nome, CPF válido (único no sistema), data de nascimento,
 telefone, e-mail e endereço.
+
+O cadastro de profissionais exige nome, registro profissional (único), tipo, telefone e
+e-mail. A especialidade é obrigatória para o médico especialista; para o clínico geral e o
+cirurgião, quando fica em branco, vira "Clínica geral" e "Cirurgia geral". O tipo não muda
+depois do cadastro.
 
 ### Erros
 
