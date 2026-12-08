@@ -2,41 +2,22 @@ package br.pucminas.sistema_hospitalar.repository;
 
 import br.pucminas.sistema_hospitalar.model.Paciente;
 import org.springframework.stereotype.Repository;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
+import br.pucminas.sistema_hospitalar.util.OperacoesFuncionais;
 
 @Repository
 public class PacienteRepository {
-    
-    private final List<Paciente> pacientes = new ArrayList<>();
-    private final AtomicLong contadorId = new AtomicLong(1);
-
-    public Paciente salvar(Paciente paciente) {
-        if (paciente.getId() == null) {
-            paciente.setId(contadorId.getAndIncrement());
-            pacientes.add(paciente);
-        } else {
-            // att: remove o antigo e insere o novo
-            remover(paciente.getId());
-            pacientes.add(paciente);
-        }
-        return paciente;
-    }
-
-    public List<Paciente> listarTodos() {
-        return new ArrayList<>(pacientes);
-    }
-
-    public Optional<Paciente> buscarPorId(Long id) {
-        return pacientes.stream()
-                .filter(p -> p.getId().equals(id))
-                .findFirst();
-    }
-
+    private final PacienteJpaRepository jpa;
+    public PacienteRepository(PacienteJpaRepository jpa) { this.jpa = jpa; }
+    public Paciente salvar(Paciente paciente) { return jpa.save(paciente); }
+    public List<Paciente> listarTodos() { return jpa.findAll(); }
+    public List<Paciente> listar(Predicate<Paciente> criterio) { return OperacoesFuncionais.filtrar(jpa.findAll(), criterio); }
+    public Optional<Paciente> buscarPorId(Long id) { return jpa.findById(id); }
     public boolean remover(Long id) {
-        return pacientes.removeIf(p -> p.getId().equals(id));
+        if (!jpa.existsById(id)) return false;
+        jpa.deleteById(id);
+        return true;
     }
 }

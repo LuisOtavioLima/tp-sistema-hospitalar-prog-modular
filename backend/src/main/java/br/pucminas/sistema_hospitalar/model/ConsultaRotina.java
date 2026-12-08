@@ -1,11 +1,13 @@
 package br.pucminas.sistema_hospitalar.model;
 
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
+@DiscriminatorValue("CONSULTA_ROTINA")
 public class ConsultaRotina extends Consulta {
 
     // construtor vazio exigido pelo JPA
