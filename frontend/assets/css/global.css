@@ -56,3 +56,53 @@ a {
     min-width: 0; /* deixa o conteúdo encolher; tabelas largas rolam dentro do próprio card */
     background-color: var(--cor-fundo);
 }
+
+/* celular e tablet pequeno: a barra lateral vira uma faixa de navegação em cima do
+   conteúdo, senão sobravam só ~150px de largura para as páginas */
+@media (max-width: 768px) {
+    .layout-principal {
+        flex-direction: column;
+    }
+
+    #sidebar {
+        width: 100%;
+    }
+
+    #sidebar .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--cor-borda);
+    }
+
+    /* as seções ficam lado a lado e a faixa rola para o lado se não couber */
+    #sidebar .sidebar-nav {
+        position: static;
+        flex-direction: row;
+        gap: 12px;
+        padding: 8px;
+        overflow-x: auto;
+    }
+
+    #sidebar .sidebar-secao {
+        flex-direction: row;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    #sidebar .sidebar-titulo {
+        display: none;
+    }
+
+    #sidebar .sidebar-link {
+        white-space: nowrap;
+    }
+
+    /* no header, a busca (ainda sem função) e o nome do usuário não cabem no celular */
+    .main-header {
+        padding: 12px 16px;
+    }
+
+    .main-header .search-bar,
+    .main-header .user-info {
+        display: none;
+    }
+}

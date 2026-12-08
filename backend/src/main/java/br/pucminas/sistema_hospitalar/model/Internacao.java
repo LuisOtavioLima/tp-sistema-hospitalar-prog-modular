@@ -112,6 +112,14 @@ public class Internacao {
         return entradaRegistrada && dataEfetivaAlta == null;
     }
 
+    // não é gravada no banco: sai das datas, então nunca fica desatualizada
+    public SituacaoInternacao getSituacao() {
+        if (dataEfetivaAlta != null) {
+            return SituacaoInternacao.ENCERRADA;
+        }
+        return entradaRegistrada ? SituacaoInternacao.ATIVA : SituacaoInternacao.AGUARDANDO_ENTRADA;
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
