@@ -39,4 +39,12 @@ public abstract class ProfissionalSaude {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
+    // compatibilidade entre profissional e especialidade: só quem tem especialidade
+    // (MedicoEspecialista) pode atender, e precisa ser a mesma, sem diferenciar maiúsculas
+    public boolean atendeEspecialidade(String especialidade) {
+        return this instanceof PossuiEspecialidade comEspecialidade
+                && especialidade != null
+                && especialidade.equalsIgnoreCase(comEspecialidade.getEspecialidade());
+    }
 }

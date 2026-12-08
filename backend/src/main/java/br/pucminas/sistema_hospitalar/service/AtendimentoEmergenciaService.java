@@ -15,9 +15,18 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 @Service
 public class AtendimentoEmergenciaService {
+
+    // Da prioridade mais crítica para a menos crítica (CRITICA, ALTA, MODERADA, BAIXA),
+    // usando a ordem do enum PrioridadeAtendimento ao contrário.
+    // Empate de prioridade: quem chegou primeiro (data e horário de registro) é atendido antes.
+    public static final Comparator<AtendimentoEmergencia> POR_PRIORIDADE =
+            Comparator.comparing(AtendimentoEmergencia::getPrioridade, Comparator.reverseOrder())
+                    .thenComparing(AtendimentoEmergencia::getData)
+                    .thenComparing(AtendimentoEmergencia::getHorario);
 
     private final AtendimentoEmergenciaRepository repository;
     private final PacienteRepository pacienteRepository;
@@ -40,11 +49,15 @@ public class AtendimentoEmergenciaService {
     }
 
     public List<AtendimentoEmergencia> listarPorSituacao(SituacaoEmergencia situacao) {
+        return listar(a -> a.getSituacao() == situacao, POR_PRIORIDADE);
+    }
+
+    // o critério (Predicate) e a ordem (Comparator) vêm de quem chama, sem um método para cada caso
+    public List<AtendimentoEmergencia> listar(Predicate<AtendimentoEmergencia> criterio,
+                                              Comparator<AtendimentoEmergencia> ordem) {
         return repository.listarTodos().stream()
-                .filter(a -> a.getSituacao() == situacao)
-                .sorted(Comparator.comparing(AtendimentoEmergencia::getPrioridade, Comparator.reverseOrder())
-                        .thenComparing(AtendimentoEmergencia::getData)
-                        .thenComparing(AtendimentoEmergencia::getHorario))
+                .filter(criterio)
+                .sorted(ordem)
                 .toList();
     }
 

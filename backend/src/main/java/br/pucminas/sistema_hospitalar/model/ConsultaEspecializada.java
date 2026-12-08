@@ -1,17 +1,25 @@
 package br.pucminas.sistema_hospitalar.model;
 
+import br.pucminas.sistema_hospitalar.exception.ProfissionalIncompativelException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-@jakarta.persistence.Entity
-@jakarta.persistence.DiscriminatorValue("CONSULTA_ESPECIALIZADA")
+@Entity
+@DiscriminatorValue("CONSULTA_ESPECIALIZADA")
 public class ConsultaEspecializada extends Consulta {
 
+    // sem NOT NULL por causa da tabela única; a obrigatoriedade é checada em validarCondicoes()
+    @Column(length = 100)
     private String especialidade;
 
-    protected ConsultaEspecializada() { super(); }
+    // construtor vazio exigido pelo JPA
+    protected ConsultaEspecializada() {
+    }
 
     public ConsultaEspecializada(LocalDate data, LocalTime horario, Paciente paciente,
                                  ProfissionalSaude profissional, String motivo, String especialidade) {
@@ -30,10 +38,8 @@ public class ConsultaEspecializada extends Consulta {
     @Override
     protected void validarProfissional(ProfissionalSaude profissional) {
         super.validarProfissional(profissional);
-        boolean compativel = profissional instanceof PossuiEspecialidade especialista
-                && especialidade.equalsIgnoreCase(especialista.getEspecialidade());
-        if (!compativel) {
-            throw new RegraNegocioException("O profissional " + profissional.getNome()
+        if (!profissional.atendeEspecialidade(especialidade)) {
+            throw new ProfissionalIncompativelException("O profissional " + profissional.getNome()
                     + " não atende a especialidade " + especialidade);
         }
     }

@@ -1,5 +1,6 @@
 package br.pucminas.sistema_hospitalar.model;
 
+import br.pucminas.sistema_hospitalar.exception.ProfissionalIncompativelException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import org.junit.jupiter.api.Test;
 
@@ -31,14 +32,15 @@ class ConsultaEspecializadaTest {
 
     @Test
     void recusaEspecialidadeDiferente() {
-        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+        ProfissionalIncompativelException erro = assertThrows(ProfissionalIncompativelException.class,
                 () -> consultaCom(ortopedista, "Cardiologia").validarCondicoes());
         assertTrue(erro.getMessage().contains("Cardiologia"));
     }
 
     @Test
     void recusaProfissionalSemEspecialidade() {
-        assertThrows(RegraNegocioException.class, () -> consultaCom(clinico, "Cardiologia").validarCondicoes());
+        assertThrows(ProfissionalIncompativelException.class,
+                () -> consultaCom(clinico, "Cardiologia").validarCondicoes());
     }
 
     @Test
@@ -51,7 +53,7 @@ class ConsultaEspecializadaTest {
     void naoTrocaParaProfissionalIncompativel() {
         ConsultaEspecializada consulta = consultaCom(cardiologista, "Cardiologia");
 
-        assertThrows(RegraNegocioException.class,
+        assertThrows(ProfissionalIncompativelException.class,
                 () -> consulta.atualizarAgendamento(ortopedista, data.plusDays(1), horario, "Retorno"));
 
         assertSame(cardiologista, consulta.getProfissional());

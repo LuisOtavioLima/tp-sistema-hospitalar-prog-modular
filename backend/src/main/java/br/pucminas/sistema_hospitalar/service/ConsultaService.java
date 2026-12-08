@@ -3,6 +3,7 @@ package br.pucminas.sistema_hospitalar.service;
 import br.pucminas.sistema_hospitalar.dto.ConsultaRequest;
 import br.pucminas.sistema_hospitalar.dto.ConsultaUpdateRequest;
 import br.pucminas.sistema_hospitalar.dto.ReagendamentoRequest;
+import br.pucminas.sistema_hospitalar.exception.AtendimentoIndisponivelException;
 import br.pucminas.sistema_hospitalar.exception.RecursoNaoEncontradoException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import br.pucminas.sistema_hospitalar.model.Consulta;
@@ -19,12 +20,19 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
+import java.util.function.Predicate;
 
 @Service
 public class ConsultaService {
+
+    // ordem padrão das listagens: da consulta mais cedo para a mais tarde
+    public static final Comparator<Consulta> POR_DATA_E_HORARIO =
+            Comparator.comparing(Consulta::getData).thenComparing(Consulta::getHorario);
+
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final ConsultaRepository repository;
     private final PacienteRepository pacienteRepository;
@@ -48,17 +56,20 @@ public class ConsultaService {
                     dados.motivo(), dados.especialidade());
         };
         consulta.validarCondicoes();
-        validarHorarioDisponivel(profissional, dados.data(), dados.horario(), null);
+        validarDisponibilidade(profissional, paciente, dados.data(), dados.horario(), null);
         return repository.salvar(consulta);
     }
 
-    public List<Consulta> listar(SituacaoConsulta situacao, Long pacienteId, Long profissionalId) {
+    // um único método de listagem: o critério (Predicate) e a ordem (Comparator) vêm de quem chama
+    public List<Consulta> listar(Predicate<Consulta> criterio, Comparator<Consulta> ordem) {
         return repository.listarTodas().stream()
-                .filter(c -> situacao == null || c.getSituacao() == situacao)
-                .filter(c -> pacienteId == null || c.getPaciente().getId().equals(pacienteId))
-                .filter(c -> profissionalId == null || c.getProfissional().getId().equals(profissionalId))
-                .sorted(Comparator.comparing(Consulta::getData).thenComparing(Consulta::getHorario))
+                .filter(criterio)
+                .sorted(ordem)
                 .toList();
+    }
+
+    public List<Consulta> listar(Predicate<Consulta> criterio) {
+        return listar(criterio, POR_DATA_E_HORARIO);
     }
 
     public Consulta buscarPorId(Long id) {
@@ -69,7 +80,7 @@ public class ConsultaService {
     public Consulta atualizar(Long id, ConsultaUpdateRequest dados) {
         Consulta consulta = buscarPorId(id);
         ProfissionalSaude profissional = buscarProfissional(dados.profissionalId());
-        validarHorarioDisponivel(profissional, dados.data(), dados.horario(), id);
+        validarDisponibilidade(profissional, consulta.getPaciente(), dados.data(), dados.horario(), id);
         consulta.atualizarAgendamento(profissional, dados.data(), dados.horario(), dados.motivo());
         return repository.salvar(consulta);
     }
@@ -89,8 +100,12 @@ public class ConsultaService {
     public Consulta concluir(Long id, String observacoes) {
         Consulta consulta = buscarPorId(id);
         consulta.concluir(observacoes);
-        pacienteRepository.buscarPorId(consulta.getPaciente().getId())
-                .ifPresent(paciente -> paciente.adicionarNoHistorico(consulta.resumo()));
+        // com o banco, o paciente buscado não fica "vigiado" fora de uma transação,
+        // então o histórico só é gravado se o paciente for salvo de novo
+        pacienteRepository.buscarPorId(consulta.getPaciente().getId()).ifPresent(paciente -> {
+            paciente.adicionarNoHistorico(consulta.resumo());
+            pacienteRepository.salvar(paciente);
+        });
         return repository.salvar(consulta);
     }
 
@@ -108,7 +123,7 @@ public class ConsultaService {
 
     public Consulta reagendar(Long id, ReagendamentoRequest dados) {
         Consulta consulta = buscarPorId(id);
-        validarHorarioDisponivel(consulta.getProfissional(), dados.data(), dados.horario(), id);
+        validarDisponibilidade(consulta.getProfissional(), consulta.getPaciente(), dados.data(), dados.horario(), id);
         consulta.reagendar(dados.data(), dados.horario());
         return repository.salvar(consulta);
     }
@@ -134,19 +149,30 @@ public class ConsultaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Profissional não encontrado"));
     }
 
-    private void validarHorarioDisponivel(ProfissionalSaude profissional, LocalDate data, LocalTime horario,
-                                          Long consultaIgnorada) {
+    // Regras de disponibilidade: nem o profissional (regra 3) nem o paciente podem ter
+    // dois atendimentos no mesmo horário. As duas usam o mesmo critério base, só muda de quem é a agenda.
+    private void validarDisponibilidade(ProfissionalSaude profissional, Paciente paciente,
+                                        LocalDate data, LocalTime horario, Long consultaIgnorada) {
         if (LocalDateTime.of(data, horario).isBefore(LocalDateTime.now())) {
             throw new RegraNegocioException("Não é possível agendar uma consulta para um horário que já passou");
         }
-        boolean ocupado = repository.listarTodas().stream()
-                .filter(c -> !Objects.equals(c.getId(), consultaIgnorada))
-                .filter(Consulta::ocupaAgenda)
-                .anyMatch(c -> c.getProfissional().getId().equals(profissional.getId())
-                        && c.getData().equals(data)
-                        && c.getHorario().equals(horario));
-        if (ocupado) {
-            throw new RegraNegocioException("O profissional já possui um atendimento agendado para esse horário");
+
+        Predicate<Consulta> mesmoHorario = FiltrosConsulta.noHorario(data, horario)
+                .and(FiltrosConsulta.ocupandoAgenda())
+                .and(FiltrosConsulta.exceto(consultaIgnorada));
+        String quando = data.format(FORMATO_DATA) + " às " + horario;
+
+        if (existe(mesmoHorario.and(FiltrosConsulta.porProfissional(profissional.getId())))) {
+            throw new AtendimentoIndisponivelException("O profissional " + profissional.getNome()
+                    + " já possui um atendimento agendado em " + quando);
         }
+        if (existe(mesmoHorario.and(FiltrosConsulta.porPaciente(paciente.getId())))) {
+            throw new AtendimentoIndisponivelException("O paciente " + paciente.getNome()
+                    + " já possui um atendimento agendado em " + quando);
+        }
+    }
+
+    private boolean existe(Predicate<Consulta> criterio) {
+        return repository.listarTodas().stream().anyMatch(criterio);
     }
 }

@@ -1,7 +1,6 @@
 package br.pucminas.sistema_hospitalar.controller;
 
-import br.pucminas.sistema_hospitalar.model.EspecialistaDeTeste;
-import br.pucminas.sistema_hospitalar.model.ProfissionalSaude;
+import br.pucminas.sistema_hospitalar.model.DadosDeTeste;
 import br.pucminas.sistema_hospitalar.repository.ProfissionalSaudeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,16 +43,31 @@ class ConsultaApiTest {
     @BeforeEach
     void preparar() throws Exception {
         mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        profissionalRepository.salvar(new ProfissionalSaude(null, "Ana", "CRM-1", "3199999", "ana@email.com") {
-        });
-        profissionalRepository.salvar(new EspecialistaDeTeste(null, "Bruno", "Cardiologia"));
-        post("/pacientes", "{\"nome\":\"Maria\",\"cpf\":\"52998224725\",\"email\":\"maria@email.com\"}")
+        // com o banco, o profissional precisa ser de uma classe concreta (entidade)
+        profissionalRepository.salvar(DadosDeTeste.clinico("Ana"));
+        profissionalRepository.salvar(DadosDeTeste.especialista("Bruno", "Cardiologia"));
+        post("/pacientes", paciente("Maria", "52998224725"))
                 .andExpect(status().isCreated());
     }
 
     private String rotina(long profissionalId, String data, String horario) {
-        return "{\"tipo\":\"ROTINA\",\"pacienteId\":1,\"profissionalId\":" + profissionalId
+        return rotina(1, profissionalId, data, horario);
+    }
+
+    private String rotina(long pacienteId, long profissionalId, String data, String horario) {
+        return "{\"tipo\":\"ROTINA\",\"pacienteId\":" + pacienteId + ",\"profissionalId\":" + profissionalId
                 + ",\"data\":\"" + data + "\",\"horario\":\"" + horario + "\",\"motivo\":\"Check-up\"}";
+    }
+
+    // o cadastro de paciente exige telefone, data de nascimento e endereço
+    private String paciente(String nome, String cpf) {
+        return "{\"nome\":\"" + nome + "\",\"cpf\":\"" + cpf + "\",\"email\":\"paciente@email.com\","
+                + "\"telefone\":\"31988887777\",\"dataNascimento\":\"1990-05-10\",\"endereco\":\"Rua A, 10\"}";
+    }
+
+    private void cadastrarSegundoPaciente() throws Exception {
+        post("/pacientes", paciente("João", "11144477735"))
+                .andExpect(status().isCreated());
     }
 
     private String especializada(long profissionalId, String especialidade) {
@@ -157,13 +171,37 @@ class ConsultaApiTest {
 
     @Test
     void profissionalNaoTemDuasConsultasNoMesmoHorario() throws Exception {
-        post("/consultas", rotina(1, DIA, "14:00")).andExpect(status().isCreated());
+        cadastrarSegundoPaciente();
+        post("/consultas", rotina(1, 1, DIA, "14:00")).andExpect(status().isCreated());
 
-        post("/consultas", rotina(1, DIA, "14:00"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string(containsString("já possui um atendimento")));
+        // outro paciente, mesmo profissional e mesmo horário: bloqueado com 409
+        post("/consultas", rotina(2, 1, DIA, "14:00"))
+                .andExpect(status().isConflict())
+                .andExpect(content().string(containsString("O profissional Ana já possui um atendimento")));
 
-        post("/consultas", rotina(1, DIA, "15:00")).andExpect(status().isCreated());
+        post("/consultas", rotina(2, 1, DIA, "15:00")).andExpect(status().isCreated());
+    }
+
+    @Test
+    void pacienteNaoTemDoisAtendimentosSimultaneos() throws Exception {
+        post("/consultas", rotina(1, 1, DIA, "14:00")).andExpect(status().isCreated());
+
+        // mesmo paciente, outro profissional e mesmo horário: bloqueado com 409
+        post("/consultas", especializada(2, "Cardiologia").replace("10:00", "14:00"))
+                .andExpect(status().isConflict())
+                .andExpect(content().string(containsString("O paciente Maria já possui um atendimento")));
+
+        post("/consultas", especializada(2, "Cardiologia")).andExpect(status().isCreated());
+    }
+
+    @Test
+    void reagendarParaHorarioOcupadoVolta409ENaoMudaAConsulta() throws Exception {
+        post("/consultas", rotina(1, DIA, "14:00"));
+        post("/consultas", rotina(1, DIA, "15:00"));
+
+        post("/consultas/2/reagendar", "{\"data\":\"" + DIA + "\",\"horario\":\"14:00\"}")
+                .andExpect(status().isConflict());
+        mvc.perform(get("/consultas/2")).andExpect(jsonPath("$.horario").value("15:00:00"));
     }
 
     @Test
@@ -227,6 +265,26 @@ class ConsultaApiTest {
         mvc.perform(get("/consultas").param("situacao", "AGENDADA")).andExpect(jsonPath("$", hasSize(1)));
         mvc.perform(get("/consultas").param("pacienteId", "1")).andExpect(jsonPath("$", hasSize(2)));
         mvc.perform(get("/consultas").param("situacao", "QUALQUER")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void filtraPorProfissionalEDataCombinandoOsCriterios() throws Exception {
+        post("/consultas", rotina(1, DIA, "14:00"));
+        post("/consultas", especializada(2, "Cardiologia"));
+        post("/consultas", rotina(1, OUTRO_DIA, "09:00"));
+
+        mvc.perform(get("/consultas").param("profissionalId", "1")).andExpect(jsonPath("$", hasSize(2)));
+        mvc.perform(get("/consultas").param("profissionalId", "2"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].profissional.nome").value("Bruno"));
+        mvc.perform(get("/consultas").param("data", DIA)).andExpect(jsonPath("$", hasSize(2)));
+        mvc.perform(get("/consultas").param("profissionalId", "1").param("data", OUTRO_DIA)
+                        .param("situacao", "AGENDADA"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].horario").value("09:00:00"));
+        // ordenadas por data e horário: a especializada das 10:00 vem antes da rotina das 14:00
+        mvc.perform(get("/consultas").param("data", DIA))
+                .andExpect(jsonPath("$[0].horario").value("10:00:00"));
     }
 
     @Test
