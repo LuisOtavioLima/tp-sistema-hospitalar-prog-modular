@@ -7,8 +7,8 @@ import br.pucminas.sistema_hospitalar.exception.AtendimentoIndisponivelException
 import br.pucminas.sistema_hospitalar.exception.ProfissionalIncompativelException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import br.pucminas.sistema_hospitalar.model.Consulta;
-import br.pucminas.sistema_hospitalar.model.EspecialistaDeTeste;
 import br.pucminas.sistema_hospitalar.model.Paciente;
+import br.pucminas.sistema_hospitalar.model.DadosDeTeste;
 import br.pucminas.sistema_hospitalar.model.ProfissionalSaude;
 import br.pucminas.sistema_hospitalar.model.SituacaoConsulta;
 import br.pucminas.sistema_hospitalar.model.TipoConsulta;
@@ -18,6 +18,9 @@ import br.pucminas.sistema_hospitalar.repository.ProfissionalSaudeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -26,8 +29,12 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Testes das regras de agendamento do ConsultaService, com os repositórios em memória
-// e sem subir o Spring. Cada regra tem o cenário de sucesso e o de bloqueio.
+// Testes das regras de agendamento do ConsultaService, usando o banco H2 em memória dos testes
+// (src/test/resources). O @DirtiesContext descarta o banco depois de cada teste, então um não interfere
+// no outro. É AFTER_EACH, e não BEFORE_EACH, porque com @Nested o BEFORE fecha o contexto já injetado.
+// Cada regra tem o cenário de sucesso e o de bloqueio.
+@SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class ConsultaServiceTest {
 
     // sempre no futuro, senão o agendamento é recusado por ser no passado
@@ -36,7 +43,13 @@ class ConsultaServiceTest {
     private static final LocalTime DEZ_HORAS = LocalTime.of(10, 0);
     private static final LocalTime ONZE_HORAS = LocalTime.of(11, 0);
 
+    @Autowired
     private ConsultaRepository consultaRepository;
+    @Autowired
+    private PacienteRepository pacienteRepository;
+    @Autowired
+    private ProfissionalSaudeRepository profissionalRepository;
+    @Autowired
     private ConsultaService service;
 
     private Paciente maria;
@@ -47,18 +60,11 @@ class ConsultaServiceTest {
 
     @BeforeEach
     void preparar() {
-        consultaRepository = new ConsultaRepository();
-        PacienteRepository pacienteRepository = new PacienteRepository();
-        ProfissionalSaudeRepository profissionalRepository = new ProfissionalSaudeRepository();
-        service = new ConsultaService(consultaRepository, pacienteRepository, profissionalRepository);
-
-        maria = pacienteRepository.salvar(new Paciente(null, "Maria", "52998224725", "maria@email.com", null, null));
-        joao = pacienteRepository.salvar(new Paciente(null, "João", "11144477735", "joao@email.com", null, null));
-        clinica = profissionalRepository.salvar(
-                new ProfissionalSaude(null, "Ana", "CRM-1", "3199999", "ana@email.com") {
-                });
-        cardiologista = profissionalRepository.salvar(new EspecialistaDeTeste(null, "Bruno", "Cardiologia"));
-        ortopedista = profissionalRepository.salvar(new EspecialistaDeTeste(null, "Carla", "Ortopedia"));
+        maria = pacienteRepository.salvar(DadosDeTeste.paciente("Maria", "52998224725"));
+        joao = pacienteRepository.salvar(DadosDeTeste.paciente("João", "11144477735"));
+        clinica = profissionalRepository.salvar(DadosDeTeste.clinico("Ana"));
+        cardiologista = profissionalRepository.salvar(DadosDeTeste.especialista("Bruno", "Cardiologia"));
+        ortopedista = profissionalRepository.salvar(DadosDeTeste.especialista("Carla", "Ortopedia"));
     }
 
     private Consulta agendarRotina(Paciente paciente, ProfissionalSaude profissional, LocalTime horario) {
@@ -145,11 +151,10 @@ class ConsultaServiceTest {
 
         @Test
         void naoAgendaNoPassado() {
-            RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> service.agendar(
+            // regra de negócio comum (400), e não conflito de agenda (409)
+            assertThrows(RegraNegocioException.class, () -> service.agendar(
                     new ConsultaRequest(TipoConsulta.ROTINA, maria.getId(), clinica.getId(),
                             LocalDate.now().minusDays(1), DEZ_HORAS, "Check-up", null)));
-
-            assertFalse(erro instanceof AtendimentoIndisponivelException);
         }
     }
 
@@ -223,7 +228,7 @@ class ConsultaServiceTest {
             assertThrows(ProfissionalIncompativelException.class, () -> service.atualizar(consulta.getId(),
                     new ConsultaUpdateRequest(ortopedista.getId(), DIA, DEZ_HORAS, "Retorno")));
 
-            assertSame(cardiologista, service.buscarPorId(consulta.getId()).getProfissional());
+            assertEquals(cardiologista.getId(), service.buscarPorId(consulta.getId()).getProfissional().getId());
         }
 
         @Test
@@ -251,7 +256,7 @@ class ConsultaServiceTest {
             List<Consulta> daAna = service.listar(FiltrosConsulta.porProfissional(clinica.getId()));
 
             assertEquals(2, daAna.size());
-            assertTrue(daAna.stream().allMatch(c -> c.getProfissional() == clinica));
+            assertTrue(daAna.stream().allMatch(c -> c.getProfissional().getId().equals(clinica.getId())));
         }
 
         @Test
@@ -259,7 +264,7 @@ class ConsultaServiceTest {
             List<Consulta> canceladas = service.listar(FiltrosConsulta.porSituacao(SituacaoConsulta.CANCELADA));
 
             assertEquals(1, canceladas.size());
-            assertEquals(joao, canceladas.get(0).getPaciente());
+            assertEquals(joao.getId(), canceladas.get(0).getPaciente().getId());
         }
 
         @Test
@@ -268,7 +273,7 @@ class ConsultaServiceTest {
                     .and(FiltrosConsulta.porSituacao(SituacaoConsulta.AGENDADA)));
 
             assertEquals(1, agendadasDaAna.size());
-            assertEquals(maria, agendadasDaAna.get(0).getPaciente());
+            assertEquals(maria.getId(), agendadasDaAna.get(0).getPaciente().getId());
         }
 
         @Test

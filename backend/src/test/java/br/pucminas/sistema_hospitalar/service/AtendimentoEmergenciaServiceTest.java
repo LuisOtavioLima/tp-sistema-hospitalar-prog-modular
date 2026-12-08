@@ -1,15 +1,18 @@
 package br.pucminas.sistema_hospitalar.service;
 
 import br.pucminas.sistema_hospitalar.model.AtendimentoEmergencia;
-import br.pucminas.sistema_hospitalar.model.EspecialistaDeTeste;
 import br.pucminas.sistema_hospitalar.model.Paciente;
 import br.pucminas.sistema_hospitalar.model.PrioridadeAtendimento;
+import br.pucminas.sistema_hospitalar.model.DadosDeTeste;
 import br.pucminas.sistema_hospitalar.model.SituacaoEmergencia;
 import br.pucminas.sistema_hospitalar.repository.AtendimentoEmergenciaRepository;
 import br.pucminas.sistema_hospitalar.repository.PacienteRepository;
 import br.pucminas.sistema_hospitalar.repository.ProfissionalSaudeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -17,20 +20,29 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Ordenação dos atendimentos de emergência com o Comparator POR_PRIORIDADE
+// Ordenação dos atendimentos de emergência com o Comparator POR_PRIORIDADE,
+// usando o banco H2 em memória dos testes, recriado a cada teste.
+@SpringBootTest
+@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class AtendimentoEmergenciaServiceTest {
 
     private static final LocalDate HOJE = LocalDate.of(2026, 12, 7);
 
+    @Autowired
     private AtendimentoEmergenciaRepository repository;
+    @Autowired
+    private PacienteRepository pacienteRepository;
+    @Autowired
+    private ProfissionalSaudeRepository profissionalRepository;
+    @Autowired
     private AtendimentoEmergenciaService service;
-    private final Paciente paciente = new Paciente(1L, "Maria", "52998224725", "maria@email.com", null, null);
+
+    private Paciente paciente;
 
     @BeforeEach
     void preparar() {
-        repository = new AtendimentoEmergenciaRepository();
-        service = new AtendimentoEmergenciaService(repository, new PacienteRepository(),
-                new ProfissionalSaudeRepository());
+        paciente = pacienteRepository.salvar(
+                DadosDeTeste.paciente("Maria", "52998224725"));
     }
 
     private void registrar(String motivo, PrioridadeAtendimento prioridade, LocalTime chegada) {
@@ -69,7 +81,7 @@ class AtendimentoEmergenciaServiceTest {
         registrar("Febre", PrioridadeAtendimento.BAIXA, LocalTime.of(8, 0));
         AtendimentoEmergencia iniciado = new AtendimentoEmergencia(HOJE, LocalTime.of(8, 1), paciente,
                 "Infarto", PrioridadeAtendimento.CRITICA);
-        iniciado.iniciar(new EspecialistaDeTeste(1L, "Bruno", "Cardiologia"));
+        iniciado.iniciar(profissionalRepository.salvar(DadosDeTeste.especialista("Bruno", "Cardiologia")));
         repository.salvar(iniciado);
 
         assertEquals(List.of("Febre"), motivos(service.listarPorSituacao(SituacaoEmergencia.AGUARDANDO)));
