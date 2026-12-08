@@ -9,6 +9,19 @@ export async function loadComponent(componentName) {
     }
 }
 
+// importa pages/<rota>/<rota>.js e chama a função init() dele, se existir.
+// páginas que ainda não têm JS (arquivo vazio) simplesmente não fazem nada.
+async function carregarScriptDaPagina(route) {
+    try {
+        const modulo = await import(`../../pages/${route}/${route}.js`);
+        if (typeof modulo.init === "function") {
+            await modulo.init();
+        }
+    } catch (error) {
+        console.error(`Erro ao carregar o script da página ${route}:`, error);
+    }
+}
+
 export function initRouter() {
     // função descobre qual página carregar baseada na URL
     const renderPage = async () => {
@@ -22,8 +35,8 @@ export function initRouter() {
             if (response.ok) {
                 const html = await response.text();
                 document.getElementById('content').innerHTML = html;
-                const modulo = await import(`../../pages/${route}/${route}.js`);
-                modulo.init?.();
+                // scripts dentro do innerHTML não rodam, então carregamos o JS da página aqui
+                await carregarScriptDaPagina(route);
             } else {
                 document.getElementById('content').innerHTML = "<h2>Erro 404: Página não encontrada</h2>";
             }

@@ -18,15 +18,15 @@
     <ul class="int-resumo" aria-label="Resumo das internações">
         <li class="int-card int-indicador">
             <span class="int-indicador__rotulo">Internações ativas</span>
-            <strong class="int-indicador__valor">00</strong>
+            <strong class="int-indicador__valor" id="int-total-ativas">—</strong>
         </li>
         <li class="int-card int-indicador">
             <span class="int-indicador__rotulo">Altas previstas para hoje</span>
-            <strong class="int-indicador__valor">00</strong>
+            <strong class="int-indicador__valor" id="int-altas-hoje">—</strong>
         </li>
         <li class="int-card int-indicador">
             <span class="int-indicador__rotulo">Leitos livres</span>
-            <strong class="int-indicador__valor">00 <span class="int-indicador__total">de 00</span></strong>
+            <strong class="int-indicador__valor"><span id="int-leitos-livres">—</span> <span class="int-indicador__total">de <span id="int-leitos-total">—</span></span></strong>
         </li>
     </ul>
 
@@ -36,11 +36,11 @@
             <div class="int-situacao__opcoes">
                 <label class="int-opcao">
                     <input type="radio" name="int-situacao" value="ativas" checked />
-                    <span>Ativas (00)</span>
+                    <span id="int-rotulo-ativas">Ativas (0)</span>
                 </label>
                 <label class="int-opcao">
                     <input type="radio" name="int-situacao" value="encerradas" />
-                    <span>Encerradas (00)</span>
+                    <span id="int-rotulo-encerradas">Encerradas (0)</span>
                 </label>
                 <label class="int-opcao">
                     <input type="radio" name="int-situacao" value="todas" />
@@ -57,11 +57,9 @@
 
             <div class="int-campo">
                 <label for="int-filtro-andar">Andar / quarto</label>
+                <!-- opções montadas pelo internacoes.js -->
                 <select id="int-filtro-andar">
                     <option value="">Todos</option>
-                    <option>1º andar</option>
-                    <option>2º andar</option>
-                    <option>3º andar</option>
                 </select>
             </div>
 
@@ -69,8 +67,6 @@
                 <label for="int-filtro-responsavel">Profissional responsável</label>
                 <select id="int-filtro-responsavel">
                     <option value="">Todos</option>
-                    <option>Profissional 01</option>
-                    <option>Profissional 02</option>
                 </select>
             </div>
 
@@ -96,120 +92,18 @@
                         <th scope="col">Ações</th>
                     </tr>
                 </thead>
-                <tbody>
+                <!-- linhas montadas pelo internacoes.js -->
+                <tbody id="int-tabela-corpo">
                     <tr>
-                        <td class="int-tabela__nome">Paciente 01</td>
-                        <td>Profissional 02</td>
-                        <td>104 · 1º andar</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono int-tabela__vazio">—</td>
-                        <td><span class="int-selo int-selo--hoje">Alta prevista hoje</span></td>
-                        <td class="int-tabela__acoes">
-                            <button type="button" class="int-link">Ver</button>
-                            <button type="button" class="int-link" data-modal-alvo="modal-registrar-alta">Registrar alta</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="int-tabela__nome">Paciente 02</td>
-                        <td>Profissional 01</td>
-                        <td>202 · 2º andar</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono int-tabela__vazio">—</td>
-                        <td><span class="int-selo int-selo--ativa">Ativa</span></td>
-                        <td class="int-tabela__acoes">
-                            <button type="button" class="int-link">Ver</button>
-                            <button type="button" class="int-link" data-modal-alvo="modal-registrar-alta">Registrar alta</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="int-tabela__nome">Paciente 03</td>
-                        <td>Profissional 04</td>
-                        <td>202 · 2º andar</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono int-tabela__vazio">—</td>
-                        <td><span class="int-selo int-selo--ativa">Ativa</span></td>
-                        <td class="int-tabela__acoes">
-                            <button type="button" class="int-link">Ver</button>
-                            <button type="button" class="int-link" data-modal-alvo="modal-registrar-alta">Registrar alta</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="int-tabela__nome">Paciente 04</td>
-                        <td>Profissional 02</td>
-                        <td>301 · 3º andar</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono int-tabela__vazio">—</td>
-                        <td><span class="int-selo int-selo--hoje">Alta prevista hoje</span></td>
-                        <td class="int-tabela__acoes">
-                            <button type="button" class="int-link">Ver</button>
-                            <button type="button" class="int-link" data-modal-alvo="modal-registrar-alta">Registrar alta</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="int-tabela__nome">Paciente 05</td>
-                        <td>Profissional 03</td>
-                        <td>103 · 1º andar</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono int-tabela__vazio">—</td>
-                        <td><span class="int-selo int-selo--ativa">Ativa</span></td>
-                        <td class="int-tabela__acoes">
-                            <button type="button" class="int-link">Ver</button>
-                            <button type="button" class="int-link" data-modal-alvo="modal-registrar-alta">Registrar alta</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="int-tabela__nome">Paciente 06</td>
-                        <td>Profissional 01</td>
-                        <td>201 · 2º andar</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td><span class="int-selo int-selo--encerrada">Alta concedida</span></td>
-                        <td class="int-tabela__acoes">
-                            <button type="button" class="int-link">Ver</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="int-tabela__nome">Paciente 07</td>
-                        <td>Profissional 04</td>
-                        <td>304 · 3º andar</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td><span class="int-selo int-selo--encerrada">Alta concedida</span></td>
-                        <td class="int-tabela__acoes">
-                            <button type="button" class="int-link">Ver</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="int-tabela__nome">Paciente 08</td>
-                        <td>Profissional 02</td>
-                        <td>105 · 1º andar</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td class="int-mono">dd/mm/aa</td>
-                        <td><span class="int-selo int-selo--encerrada">Alta concedida</span></td>
-                        <td class="int-tabela__acoes">
-                            <button type="button" class="int-link">Ver</button>
-                        </td>
+                        <td colspan="8" class="int-tabela__estado">Carregando internações…</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <nav class="int-paginacao" aria-label="Paginação da lista de internações">
-            <span class="int-paginacao__resumo">Mostrando 1–8 de 000 internações</span>
-            <div class="int-paginacao__botoes">
-                <button type="button" class="int-pagina-botao" disabled>Anterior</button>
-                <button type="button" class="int-pagina-botao int-pagina-botao--atual" aria-current="page">1</button>
-                <button type="button" class="int-pagina-botao">2</button>
-                <button type="button" class="int-pagina-botao">Próxima</button>
-            </div>
+            <span class="int-paginacao__resumo" id="int-paginacao-resumo"></span>
+            <div class="int-paginacao__botoes" id="int-paginacao-botoes"></div>
         </nav>
     </section>
 
@@ -227,81 +121,30 @@
             </header>
 
             <div class="int-modal__corpo">
-                <div class="int-alerta" role="alert" hidden>
+                <!-- aviso de quarto sem vaga e outros erros do cadastro -->
+                <div class="int-alerta" id="int-alerta-nova" role="alert" hidden>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
-                    <span><strong>Quarto sem vaga.</strong> O quarto 203 atingiu a capacidade máxima (2/2). Selecione outro quarto.</span>
+                    <span class="int-alerta__texto"></span>
                 </div>
 
                 <div class="int-campo int-campo--largo">
                     <label for="int-paciente">Paciente <span class="int-obrigatorio" aria-hidden="true">*</span></label>
-                    <input type="search" id="int-paciente" name="paciente" placeholder="Buscar por nome ou CPF" required />
+                    <select id="int-paciente" name="paciente" required>
+                        <option value="">Selecione…</option>
+                    </select>
                 </div>
 
                 <div class="int-campo int-campo--largo">
                     <label for="int-profissional">Profissional responsável <span class="int-obrigatorio" aria-hidden="true">*</span></label>
                     <select id="int-profissional" name="profissional" required>
                         <option value="">Selecione…</option>
-                        <option>Profissional 01 — Cardiologia</option>
-                        <option>Profissional 02 — Clínica geral</option>
                     </select>
                 </div>
 
                 <fieldset class="int-quartos int-campo--largo">
                     <legend>Quarto <span class="int-obrigatorio" aria-hidden="true">*</span></legend>
-                    <div class="int-quartos__lista">
-                        <label class="int-quarto">
-                            <input type="radio" name="quarto" value="101" />
-                            <span class="int-quarto__conteudo">
-                                <span class="int-quarto__titulo">Quarto 101 · 1º andar</span>
-                                <span class="int-leitos" aria-hidden="true">
-                                    <span class="int-leito int-leito--ocupado"></span>
-                                    <span class="int-leito int-leito--livre"></span>
-                                </span>
-                                <span class="int-quarto__texto">1 de 2 leitos ocupados · 1 livre</span>
-                            </span>
-                        </label>
-
-                        <label class="int-quarto">
-                            <input type="radio" name="quarto" value="104" checked />
-                            <span class="int-quarto__conteudo">
-                                <span class="int-quarto__titulo">Quarto 104 · 1º andar</span>
-                                <span class="int-leitos" aria-hidden="true">
-                                    <span class="int-leito int-leito--ocupado"></span>
-                                    <span class="int-leito int-leito--ocupado"></span>
-                                    <span class="int-leito int-leito--livre"></span>
-                                    <span class="int-leito int-leito--livre"></span>
-                                </span>
-                                <span class="int-quarto__texto">2 de 4 leitos ocupados · 2 livres</span>
-                            </span>
-                        </label>
-
-                        <label class="int-quarto">
-                            <input type="radio" name="quarto" value="201" />
-                            <span class="int-quarto__conteudo">
-                                <span class="int-quarto__titulo">Quarto 201 · 2º andar</span>
-                                <span class="int-leitos" aria-hidden="true">
-                                    <span class="int-leito int-leito--livre"></span>
-                                    <span class="int-leito int-leito--livre"></span>
-                                </span>
-                                <span class="int-quarto__texto">0 de 2 leitos ocupados · 2 livres</span>
-                            </span>
-                        </label>
-
-                        <label class="int-quarto">
-                            <input type="radio" name="quarto" value="203" disabled />
-                            <span class="int-quarto__conteudo">
-                                <span class="int-quarto__titulo">
-                                    Quarto 203 · 2º andar
-                                    <span class="int-selo int-selo--lotado">Lotado</span>
-                                </span>
-                                <span class="int-leitos" aria-hidden="true">
-                                    <span class="int-leito int-leito--ocupado"></span>
-                                    <span class="int-leito int-leito--ocupado"></span>
-                                </span>
-                                <span class="int-quarto__texto">2 de 2 leitos ocupados</span>
-                            </span>
-                        </label>
-                    </div>
+                    <!-- cards dos quartos montados pelo internacoes.js -->
+                    <div class="int-quartos__lista" id="int-quartos-lista"></div>
                     <span class="int-campo__dica">Quartos que atingiram a capacidade máxima não podem ser selecionados.</span>
                 </fieldset>
 
@@ -324,7 +167,7 @@
 
             <footer class="int-modal__rodape">
                 <button type="button" class="int-botao int-botao--secundario" data-fechar-modal>Cancelar</button>
-                <button type="button" class="int-botao int-botao--primario">Registrar internação</button>
+                <button type="submit" class="int-botao int-botao--primario" id="int-salvar-nova">Registrar internação</button>
             </footer>
 
         </form>
@@ -344,18 +187,13 @@
             </header>
 
             <div class="int-modal__corpo int-modal__corpo--coluna">
-                <dl class="int-resumo-alta">
-                    <dt>Paciente</dt>
-                    <dd class="int-resumo-alta__destaque">Paciente 01</dd>
-                    <dt>Quarto</dt>
-                    <dd>104 · 1º andar</dd>
-                    <dt>Responsável</dt>
-                    <dd>Profissional 02</dd>
-                    <dt>Entrada</dt>
-                    <dd class="int-mono">dd/mm/aaaa</dd>
-                    <dt>Alta prevista</dt>
-                    <dd class="int-mono">dd/mm/aaaa</dd>
-                </dl>
+                <div class="int-alerta" id="int-alerta-alta" role="alert" hidden>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
+                    <span class="int-alerta__texto"></span>
+                </div>
+
+                <!-- resumo preenchido pelo internacoes.js -->
+                <dl class="int-resumo-alta" id="int-resumo-alta"></dl>
 
                 <div class="int-campo">
                     <label for="int-alta-efetiva">Data efetiva de alta <span class="int-obrigatorio" aria-hidden="true">*</span></label>
@@ -370,16 +208,38 @@
 
                 <div class="int-aviso">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.01"></path></svg>
-                    <span>Ao confirmar, um leito do quarto 104 é liberado e a internação passa a constar no histórico médico do paciente.</span>
+                    <span id="int-aviso-alta">Ao confirmar, um leito do quarto é liberado e a internação passa a constar no histórico médico do paciente.</span>
                 </div>
             </div>
 
             <footer class="int-modal__rodape">
                 <button type="button" class="int-botao int-botao--secundario" data-fechar-modal>Cancelar</button>
-                <button type="button" class="int-botao int-botao--primario">Confirmar alta</button>
+                <button type="submit" class="int-botao int-botao--primario" id="int-confirmar-alta">Confirmar alta</button>
             </footer>
 
         </form>
+    </dialog>
+
+    <dialog class="int-modal int-modal--estreito" id="modal-detalhes" aria-labelledby="modal-detalhes-titulo">
+        <div class="int-modal__form">
+            <header class="int-modal__cabecalho">
+                <div>
+                    <h2 id="modal-detalhes-titulo" class="int-modal__titulo">Detalhes da internação</h2>
+                    <p class="int-subtitulo" id="int-detalhes-situacao"></p>
+                </div>
+                <button type="button" class="int-botao int-botao--icone" aria-label="Fechar" data-fechar-modal>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                </button>
+            </header>
+
+            <div class="int-modal__corpo int-modal__corpo--coluna">
+                <dl class="int-resumo-alta" id="int-detalhes"></dl>
+            </div>
+
+            <footer class="int-modal__rodape">
+                <button type="button" class="int-botao int-botao--primario" data-fechar-modal>Fechar</button>
+            </footer>
+        </div>
     </dialog>
 
 </section>

@@ -1,5 +1,6 @@
 package br.pucminas.sistema_hospitalar.model;
 
+import br.pucminas.sistema_hospitalar.exception.QuartoSemVagasException;
 import br.pucminas.sistema_hospitalar.exception.RegraNegocioException;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +39,7 @@ class QuartoTest {
         Quarto quarto = new Quarto(101, 1, 1, TipoQuarto.APARTAMENTO);
         quarto.adicionarPaciente();
 
-        assertThrows(RegraNegocioException.class, quarto::adicionarPaciente);
+        assertThrows(QuartoSemVagasException.class, quarto::adicionarPaciente);
         assertEquals(1, quarto.getOcupacaoAtual());
     }
 

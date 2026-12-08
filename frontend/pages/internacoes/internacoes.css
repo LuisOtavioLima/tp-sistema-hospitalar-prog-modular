@@ -656,6 +656,30 @@
     color: var(--cor-primaria-hover);
 }
 
+/* linha usada para "carregando", "nenhuma internação" e erros da API */
+.int-tabela td.int-tabela__estado {
+    height: 96px;
+    text-align: center;
+    color: var(--cor-texto-suave);
+}
+
+.int-tabela td.int-tabela__estado--erro {
+    background-color: var(--cor-alerta-fundo);
+    color: var(--cor-alerta);
+}
+
+/* ativa com a data prevista de alta já vencida */
+.int-selo--atrasada {
+    background-color: var(--cor-alerta-fundo);
+    border: 1px solid var(--cor-alerta-borda);
+    color: var(--cor-alerta);
+}
+
+.int-botao:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 @media (max-width: 640px) {
     .int-pagina {
         padding: 16px;
