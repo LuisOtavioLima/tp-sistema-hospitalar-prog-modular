@@ -125,13 +125,12 @@ O Luís colocou o banco H2 com Spring Data JPA. Os conflitos foram resolvidos as
 - O `InternacaoService` ganhou `@Transactional` nos métodos que gravam e passou a salvar o
   paciente depois de escrever a alta no histórico.
 
-### Testes de outros blocos que quebraram com o banco (não alterei)
+### Testes de outros blocos que quebraram com o banco
 
-- **`ConsultaApiTest`:** cadastra o profissional como classe anônima de
-  `ProfissionalSaude`, o que o JPA não aceita (16 erros). Dá para usar `new
-  MedicoClinicoGeral()` com os setters ou o `POST /profissionais`.
-- **`PacienteControllerTest` (Luís):** `deveCriarPacienteComSucesso` não envia telefone,
-  data de nascimento e endereço, que agora são obrigatórios, e recebe 400.
+- **`ConsultaApiTest`:** cadastrava o profissional como classe anônima de
+  `ProfissionalSaude`, o que o JPA não aceita. O Pedro corrigiu na branch dele.
+- **`PacienteControllerTest` (Luís):** `deveCriarPacienteComSucesso` não enviava o
+  endereço, que agora é obrigatório. Foi corrigido na revisão final (item 10).
 
 ## Observações para os outros blocos (não alterei)
 
@@ -188,3 +187,69 @@ ordenação das emergências passou para o Pedro, então ele confirma essas linh
 
 A lista de endpoints atualizada, com os campos de cada requisição, está em
 `docs/endpoints-arthur.md`.
+
+## Revisão final (branch `revisao-final-arthur`)
+
+Depois que todos mesclaram na `main`, revisei o projeto inteiro contra o documento da
+entrega final. O que mudou fora do meu bloco:
+
+### 10. Pacientes (Luís)
+
+- **Editar paciente apagava o histórico médico.** O formulário de edição não envia o
+  `historicoMedico`, e o `PUT /pacientes/{id}` salvava o paciente com a lista vazia por cima.
+  Agora o `PacienteService.atualizar` mantém o histórico que já estava no banco (regra 6).
+- **CPF repetido.** Era possível cadastrar dois pacientes com o mesmo CPF, misturando os
+  históricos. Agora o cadastro e a edição recusam com 400 (o CPF é comparado só pelos
+  números, então `529.982.247-25` e `52998224725` são o mesmo).
+- **`PacienteControllerTest`:** o teste de criação passou a enviar o endereço.
+- **Página de pacientes:** usa o `API_URL` do `api.js` e mostra os erros de validação como
+  texto (antes aparecia o JSON cru, como `{"cpf":"CPF inválido"}`).
+  Também saiu um "—" que aparecia solto no começo de cada item do histórico e na coluna de
+  ações.
+- Testes novos em `PacienteRevisaoApiTest`.
+
+### 11. Tratamento de erros (`GlobalExceptionHandler`, compartilhado)
+
+- Remover um registro ainda usado por outro (por exemplo, um paciente com internações)
+  era barrado pelo banco e virava 500 "erro interno". Agora volta **409** com uma mensagem
+  explicando que o registro está ligado a outros dados.
+- Erros inesperados (500) passaram a ser registrados no console do backend; antes a causa
+  ficava escondida.
+
+### 12. Dashboard (Caio)
+
+O `dashboard.js` estava vazio, e a página inicial mostrava só números de exemplo
+("Paciente 01", "000", barras de largura fixa). Como o documento da entrega final pede o
+dashboard "lendo os indicadores reais de `/indicadores` [...] sem números de exemplo", e ele
+é a primeira tela do sistema, liguei o dashboard à API mantendo o layout do Caio:
+
+- **Cards do topo:** pacientes, consultas de hoje, internações ativas e ocupação dos
+  leitos, com os quartos disponíveis e ocupados de `/indicadores`.
+- **Consultas de hoje:** tabela com as consultas do dia.
+- **Ocupação por andar:** calculada a partir dos quartos.
+- **Altas previstas:** internações com alta nos próximos 3 dias, além das atrasadas.
+- **Por modalidade e por profissional:** os atendimentos vêm de `/indicadores`.
+- **Erro e lista vazia:** o dashboard mostra aviso quando a API está fora do ar e mensagem
+  em cada card vazio.
+
+O card "Consultas por dia" (gráfico com valores inventados) e os "Cadastros rápidos"
+saíram. Os botões do cabeçalho viraram links para as páginas de internações e de consultas.
+
+### 13. README (Luís)
+
+- O frontend precisa de um servidor HTTP. O README dizia que dava para abrir o `index.html`
+  direto, mas as páginas são carregadas com `fetch` e módulos JS, que não funcionam em
+  `file://`. Acrescentei a opção com `python -m http.server 5500`.
+- Tecnologias atualizadas (Data JPA, H2, testes com H2 em memória).
+- Justificativa da escolha do banco mais completa (exigência do enunciado), tabela de
+  endpoints com o responsável de cada recurso, tabela de erros e aviso de apagar
+  `backend/data` quando o banco local for de uma versão antiga.
+
+### Pendências do bloco do Caio (não fiz, porque seria funcionalidade nova)
+
+- Não existe `SalaCirurgica` nem endpoint para criar, iniciar ou concluir procedimento
+  cirúrgico. O modelo `ProcedimentoCirurgico` existe e tem testes, mas não é acessível pela API.
+- `ProcedimentoCirurgico.concluirProcedimento()` lança `IllegalStateException`, que o
+  handler global transformaria em 500. Se o procedimento ganhar endpoint, o ideal é lançar
+  `RegraNegocioException`, que vira 400.
+

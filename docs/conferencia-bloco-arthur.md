@@ -59,8 +59,32 @@ Para isso funcionar, foram feitos dois ajustes, explicados em
 `docs/alteracoes-fora-do-bloco-arthur.md`: o histórico do paciente passou a ser carregado
 junto com o paciente, e o `InternacaoService` passou a salvar o paciente na alta.
 
+## Revisão final do projeto (com tudo mesclado na `main`)
+
+Com o trabalho dos quatro na `main`, refiz a conferência do sistema inteiro. As correções
+estão explicadas em `docs/alteracoes-fora-do-bloco-arthur.md` (itens 10 a 13).
+
+- **Testes:** a suíte inteira passa com `./mvnw test`: 148 testes (contando os testes
+  aninhados do Pedro), nenhuma falha.
+- **Subir do zero pelo README:** subi o backend com um banco novo e servi o frontend com
+  `python -m http.server 5500`. Com o banco vazio, as seis páginas mostram mensagens de lista
+  vazia.
+- **Dados reais:** cadastrei, pela API e pelas telas, pacientes, profissionais dos três
+  tipos, quartos em dois andares, consultas (uma concluída), internações (uma com alta) e uma
+  emergência. Conferi o dashboard, pacientes (edição mantendo o histórico, CPF repetido e CPF
+  inválido), quartos, internações (quarto lotado e paciente internado bloqueados, alta antes
+  da entrada recusada, alta liberando o leito), profissionais e consultas (horário ocupado
+  mostrando o erro e horário livre agendado).
+- **Celular (390 px):** nenhuma das seis páginas passa da largura da tela.
+- **Erro:** com o backend desligado, o dashboard e as páginas mostram o aviso de conexão.
+- **Regra 7:** reiniciei o backend e todos os dados continuaram iguais: pacientes,
+  consultas, internações, ocupação dos quartos, históricos e indicadores.
+- **Remoção protegida:** apagar um paciente com internação devolve 409 com mensagem clara,
+  e o paciente continua no banco.
+
 ## Pendências de outros blocos
 
-- **`ConsultaApiTest` e `PacienteControllerTest`:** quebraram com o banco e não são do meu
-  bloco. Os detalhes estão no documento de alterações.
+- **Procedimento cirúrgico e sala cirúrgica (Caio):** o modelo existe e tem testes, mas não
+  há `SalaCirurgica` nem endpoint para agendar, iniciar ou concluir um procedimento. Não fiz
+  porque seria funcionalidade nova num bloco que não é meu.
 - **Subir do zero pelo README (Luís):** refazer quando o README final estiver na `main`.
